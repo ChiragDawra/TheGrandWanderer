@@ -34,6 +34,13 @@ body {
   -webkit-backdrop-filter: none;
 }
 
+/* Pinned work gallery (motion mode): the GSAP transform drives the track,
+   so the viewport must not also be a native scroller. */
+[data-work].is-pinned [data-work-viewport] {
+  overflow: visible;
+  scroll-snap-type: none;
+}
+
 /* Native anchor smoothing until Lenis lands (Sprint 2); §3.4 reduced-motion. */
 html {
   scroll-behavior: smooth;

@@ -75,11 +75,13 @@ export function ScrollChoreography() {
         toggleClass: { targets: "[data-site-header]", className: "is-scrolled" },
       });
 
-      /* ---- Prose/section reveals: enter once, calm rise ---- */
+      /* ---- Prose/section reveals: enter once, calm rise.
+         opacity (not autoAlpha): visibility:hidden would drop headings/text
+         from the accessibility tree and break axe heading-order. ---- */
       gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
         gsap.from(el, {
           y: 28,
-          autoAlpha: 0,
+          opacity: 0,
           duration: 0.5,
           ease: "power2.out",
           scrollTrigger: { trigger: el, start: "top 85%" },
@@ -106,6 +108,33 @@ export function ScrollChoreography() {
         .from("[data-venn-dot]", { scale: 0, autoAlpha: 0, ease: "back.out(2)" });
 
       return () => header?.classList.remove("js-motion");
+    });
+
+    /* ---- Horizontal work gallery: pin + scrub (desktop, motion only).
+       Elsewhere the same track is a native snap-scroll carousel. ---- */
+    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      const section = document.querySelector<HTMLElement>("[data-work]");
+      const track = document.querySelector<HTMLElement>("[data-work-track]");
+      if (!section || !track) return;
+
+      section.classList.add("is-pinned");
+      const distance = () => track.scrollWidth - window.innerWidth;
+
+      gsap.to(track, {
+        x: () => -distance(),
+        ease: "none",
+        scrollTrigger: {
+          trigger: section,
+          start: "top top",
+          end: () => `+=${distance()}`,
+          scrub: true,
+          pin: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      return () => section.classList.remove("is-pinned");
     });
 
     /* Font swaps change section heights — recompute trigger positions. */

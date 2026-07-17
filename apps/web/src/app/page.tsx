@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { Hero } from "@/sections/hero";
 import { About } from "@/sections/about";
 import { Expertise } from "@/sections/expertise";
+import { Work } from "@/sections/work";
 import { ContactStub } from "@/sections/contact-stub";
 
 export default function Home() {
@@ -21,6 +22,7 @@ export default function Home() {
         <Hero />
         <About />
         <Expertise />
+        <Work />
         <ContactStub />
       </main>
       <SiteFooter />
