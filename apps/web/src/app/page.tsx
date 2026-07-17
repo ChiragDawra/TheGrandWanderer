@@ -5,7 +5,7 @@ import { Hero } from "@/sections/hero";
 import { About } from "@/sections/about";
 import { Expertise } from "@/sections/expertise";
 import { Work } from "@/sections/work";
-import { ContactStub } from "@/sections/contact-stub";
+import { Contact } from "@/sections/contact";
 
 export default function Home() {
   return (
@@ -23,7 +23,7 @@ export default function Home() {
         <About />
         <Expertise />
         <Work />
-        <ContactStub />
+        <Contact />
       </main>
       <SiteFooter />
     </>
