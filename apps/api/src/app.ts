@@ -2,9 +2,12 @@ import { STATUS_CODES } from "node:http";
 import express, { type NextFunction, type Request, type Response } from "express";
 import helmet from "helmet";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 import { pinoHttp } from "pino-http";
 import { env, isProd } from "./env.ts";
 import { logger } from "./logger.ts";
+import { globalLimiter } from "./middleware/rate-limit.ts";
+import { authRouter } from "./routes/auth.ts";
 
 interface HttpError extends Error {
   status?: number;
@@ -24,11 +27,16 @@ export function createApp() {
   app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
   // §4.2: body size limit.
   app.use(express.json({ limit: "100kb" }));
+  app.use(cookieParser());
   app.use(pinoHttp({ logger }));
+  // §4.2: rate limiting on everything but /health.
+  app.use(globalLimiter);
 
   app.get("/health", (_req, res) => {
     res.json({ status: "ok", uptime: process.uptime() });
   });
+
+  app.use("/auth", authRouter);
 
   app.use((_req, res) => {
     res.status(404).json({ error: "Not Found" });

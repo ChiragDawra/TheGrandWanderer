@@ -1,0 +1,83 @@
+// Data model for the whole build (§4.2 auth, §4.3 CRM-lite, §4.3 analytics).
+// Sprint 4 uses AdminUser + RefreshToken; Inquiry/InquiryNote land in the
+// Sprint 5 pipeline; AnalyticsEvent in Sprint 6 — schema up front keeps
+// migrations linear.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  passwordHash  String
+  // reserved for the optional TOTP MFA the plan calls out (§4.2)
+  totpSecret    String?
+  createdAt     DateTime       @default(now())
+  refreshTokens RefreshToken[]
+}
+
+// Refresh tokens are stored ONLY as SHA-256 hashes. familyId groups a
+// rotation chain: presenting an already-revoked token revokes the family
+// (stolen-token reuse detection).
+model RefreshToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  familyId  String
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([familyId])
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL_SENT
+  WON
+  LOST
+}
+
+model Inquiry {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  company   String?
+  budget    String?
+  message   String
+  status    InquiryStatus @default(NEW)
+  referrer  String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  notes     InquiryNote[]
+
+  @@index([status, createdAt])
+}
+
+model InquiryNote {
+  id        String   @id @default(cuid())
+  inquiryId String
+  inquiry   Inquiry  @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime @default(now())
+}
+
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  type      String
+  path      String
+  referrer  String?
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  @@index([type, createdAt])
+}
