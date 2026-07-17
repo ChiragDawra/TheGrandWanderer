@@ -121,12 +121,20 @@ export default function PipelinePage() {
           </h1>
           <p className="text-ink-muted mt-1 text-sm">{email}</p>
         </div>
-        <button
-          onClick={logout}
-          className="border-line text-ink hover:border-accent hover:text-accent rounded-full border px-4 py-1.5 text-sm transition-colors duration-200"
-        >
-          Sign out
-        </button>
+        <div className="flex items-center gap-5">
+          <a
+            href="/admin/analytics"
+            className="text-ink-muted hover:text-ink text-sm transition-colors duration-200"
+          >
+            Analytics
+          </a>
+          <button
+            onClick={logout}
+            className="border-line text-ink hover:border-accent hover:text-accent rounded-full border px-4 py-1.5 text-sm transition-colors duration-200"
+          >
+            Sign out
+          </button>
+        </div>
       </header>
 
       <p

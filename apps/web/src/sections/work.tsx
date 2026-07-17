@@ -45,6 +45,7 @@ export function Work() {
               >
                 <Link
                   href={`/work/${project.slug}`}
+                  data-track-slug={project.slug}
                   className="group border-line bg-elevated/40 hover:border-accent-dim block rounded-xl border p-5 transition-colors duration-300"
                 >
                   <ScreenshotSlot title={project.title} note="Capture from §5" />

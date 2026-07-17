@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Inter, Fraunces } from "next/font/google";
 import { SmoothScroll } from "@/components/smooth-scroll";
+import { AnalyticsTracker } from "@/components/analytics-tracker";
 import "./globals.css";
 
 /* §3.3 — Display: Clash Display (self-hosted, Fontshare FFL license in src/fonts).
@@ -48,6 +49,7 @@ export default function RootLayout({
     >
       <body className="antialiased">
         <SmoothScroll />
+        <AnalyticsTracker />
         {children}
       </body>
     </html>
