@@ -1,4 +1,5 @@
 import { Placeholder } from "@/components/placeholder";
+import { HeroScene } from "@/components/hero-scene";
 
 export function Hero() {
   return (
@@ -13,6 +14,8 @@ export function Hero() {
             "radial-gradient(ellipse 80% 55% at 50% -12%, rgba(17, 24, 39, 0.9) 0%, rgba(30, 41, 66, 0.35) 45%, transparent 70%)",
         }}
       />
+      {/* §3.1 WebGL accent — lazy island above the glow, behind the type. */}
+      <HeroScene />
 
       <div data-hero-inner className="mx-auto w-full max-w-6xl px-6 pt-16 md:px-8">
         <p data-hero-item className="text-ink-muted text-sm font-medium tracking-[0.2em] uppercase">
