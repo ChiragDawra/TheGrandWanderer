@@ -19,12 +19,15 @@ const inter = Inter({
   display: "swap",
 });
 
+/* Fraunces only appears in the below-the-fold pull-quote — never preload it,
+   or its ~128KB competes with the LCP-critical display/body fonts (§3.5). */
 const fraunces = Fraunces({
   subsets: ["latin"],
   style: ["normal", "italic"],
   axes: ["opsz"],
   variable: "--font-fraunces",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {

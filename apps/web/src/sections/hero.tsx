@@ -50,7 +50,7 @@ export function Hero() {
 
       <p
         aria-hidden
-        className="text-ink-muted/60 absolute bottom-8 left-1/2 -translate-x-1/2 text-xs tracking-[0.3em] uppercase"
+        className="text-ink-muted absolute bottom-8 left-1/2 -translate-x-1/2 text-xs tracking-[0.3em] uppercase"
       >
         Scroll
       </p>
