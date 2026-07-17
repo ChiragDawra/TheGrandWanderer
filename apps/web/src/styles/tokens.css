@@ -25,16 +25,17 @@
 }
 
 /* ---- §3.3 Typography ----
-   Declared via @theme so Tailwind emits both the utilities (font-display,
-   font-body, font-serif-accent, ease-out-soft) and the :root variables.
-   Font files are self-hosted in Sprint 1 — until then, stacks fall back to
-   system fonts. Display: Clash Display · Body: Inter · Serif accent: Fraunces. */
-@theme {
-  --font-display:
-    "Clash Display", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif-accent: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
+   Families come from next/font variables set on <html> in layout.tsx
+   (self-hosted: Clash Display local, Inter/Fraunces fetched at build time).
+   `inline` so utilities resolve those runtime vars. Utilities: font-display,
+   font-body, font-serif-accent. */
+@theme inline {
+  --font-display: var(--font-clash-display), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif-accent: var(--font-fraunces), ui-serif, Georgia, serif;
+}
 
+@theme {
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 

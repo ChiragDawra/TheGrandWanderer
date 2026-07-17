@@ -5,5 +5,26 @@
 body {
   background: var(--bg-base);
   color: var(--ink-primary);
-  font-family: var(--font-body);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* §8: focus must stay visible through the whole narrative. */
+:focus-visible {
+  outline: 2px solid var(--accent-amber);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent-amber) 30%, transparent);
+}
+
+/* Native anchor smoothing until Lenis lands (Sprint 2); §3.4 reduced-motion. */
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
