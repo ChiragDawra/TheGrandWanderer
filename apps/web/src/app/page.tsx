@@ -1,6 +1,8 @@
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Hero } from "@/sections/hero";
+import { About } from "@/sections/about";
+import { Expertise } from "@/sections/expertise";
 import { ContactStub } from "@/sections/contact-stub";
 
 export default function Home() {
@@ -15,6 +17,8 @@ export default function Home() {
       <SiteHeader />
       <main id="content">
         <Hero />
+        <About />
+        <Expertise />
         <ContactStub />
       </main>
       <SiteFooter />
