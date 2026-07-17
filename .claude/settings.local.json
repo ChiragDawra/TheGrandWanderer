@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm --version)",
+      "Bash(pnpm --version)",
+      "Bash(corepack --version)",
+      "Bash(gh --version)",
+      "Bash(git init *)",
+      "Bash(git config *)",
+      "Bash(git checkout *)",
+      "Bash(pnpm install *)",
+      "Bash(git add *)",
+      "Bash(git commit -m 'chore: init monorepo workspace — pnpm workspaces, prettier, gitignore, README *)"
+    ]
+  }
+}
