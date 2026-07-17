@@ -1,2 +1,11 @@
 packages:
   - "apps/*"
+
+# next/image's sharp needs its postinstall build approved under pnpm 10
+onlyBuiltDependencies:
+  - sharp
+
+# security: next pins postcss 8.4.31, which has a moderate XSS advisory
+# (GHSA — fixed in 8.5.10+). Same-major bump; remove once next updates.
+overrides:
+  "postcss@<8.5.10": "^8.5.10"

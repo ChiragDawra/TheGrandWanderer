@@ -6,9 +6,9 @@ design system, security requirements, and the sprint plan.
 
 ## Structure
 
-| Path       | What                                                                 |
-| ---------- | -------------------------------------------------------------------- |
-| `apps/web` | Next.js 15 (App Router, TypeScript, Tailwind) — marketing site + `/admin` |
+| Path       | What                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------- |
+| `apps/web` | Next.js 15 (App Router, TypeScript, Tailwind) — marketing site + `/admin`             |
 | `apps/api` | Express + TypeScript API — auth, inquiries, analytics (Postgres/Prisma from Sprint 4) |
 
 ## Commands (from repo root)
