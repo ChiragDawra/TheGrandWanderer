@@ -1,4 +1,5 @@
 import { SiteHeader } from "@/components/site-header";
+import { ScrollChoreography } from "@/components/scroll-choreography";
 import { SiteFooter } from "@/components/site-footer";
 import { Hero } from "@/sections/hero";
 import { About } from "@/sections/about";
@@ -15,6 +16,7 @@ export default function Home() {
         Skip to content
       </a>
       <SiteHeader />
+      <ScrollChoreography />
       <main id="content">
         <Hero />
         <About />

@@ -8,7 +8,7 @@ const navLinks = [
 
 export function SiteHeader() {
   return (
-    <header className="border-line/60 bg-base/70 fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md">
+    <header data-site-header className="border-line/60 bg-base/70 fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 md:px-8">
         <Link href="/" className="font-display text-ink text-lg font-medium tracking-tight">
           Chirag Dawra

@@ -25,10 +25,11 @@ export function Expertise() {
   return (
     <section id="expertise" aria-labelledby="expertise-heading" className="border-line scroll-mt-16 border-t">
       <div className="mx-auto max-w-6xl px-6 py-28 md:px-8">
-        <p className="text-ink-muted text-sm font-medium tracking-[0.2em] uppercase">
+        <p data-reveal className="text-ink-muted text-sm font-medium tracking-[0.2em] uppercase">
           02 — Domain expertise
         </p>
         <h2
+          data-reveal
           id="expertise-heading"
           className="font-display text-ink mt-4 text-4xl font-semibold tracking-tight"
         >
@@ -36,30 +37,30 @@ export function Expertise() {
         </h2>
 
         {/* The Venn — decorative geometry; content is repeated accessibly below. */}
-        <div aria-hidden className="relative mx-auto mt-16 aspect-[10/9] w-full max-w-lg">
+        <div data-venn aria-hidden className="relative mx-auto mt-16 aspect-[10/9] w-full max-w-lg">
           {/* Full-Stack Web — top left, label biased away from the overlap */}
-          <div className="border-line absolute top-0 left-0 h-[62%] w-[62%] rounded-full border">
+          <div data-venn-circle className="border-line absolute top-0 left-0 h-[62%] w-[62%] rounded-full border">
             <span className="text-ink absolute top-[32%] left-[6%] w-[58%] text-center text-xs font-medium tracking-wide sm:text-sm">
               Full-Stack Web
             </span>
           </div>
           {/* IoT & Embedded — top right, label biased away from the overlap */}
-          <div className="border-line absolute top-0 right-0 h-[62%] w-[62%] rounded-full border">
+          <div data-venn-circle className="border-line absolute top-0 right-0 h-[62%] w-[62%] rounded-full border">
             <span className="text-ink absolute top-[32%] right-[6%] w-[58%] text-center text-xs font-medium tracking-wide sm:text-sm">
               IoT &amp; Embedded
             </span>
           </div>
           {/* Security — bottom center */}
-          <div className="border-line absolute bottom-0 left-1/2 h-[62%] w-[62%] -translate-x-1/2 rounded-full border">
+          <div data-venn-circle className="border-line absolute bottom-0 left-1/2 h-[62%] w-[62%] -translate-x-1/2 rounded-full border">
             <span className="text-ink absolute bottom-[26%] left-1/2 w-full -translate-x-1/2 text-center text-xs font-medium tracking-wide sm:text-sm">
               Security
             </span>
           </div>
           {/* Tri-intersection marker — the viewport's one amber accent */}
-          <div className="bg-accent absolute top-[51%] left-1/2 h-2 w-2 -translate-x-1/2 rounded-full" />
+          <div data-venn-dot className="bg-accent absolute top-[51%] left-1/2 h-2 w-2 -translate-x-1/2 rounded-full" />
         </div>
 
-        <p className="text-ink-muted mx-auto mt-10 max-w-md text-center">
+        <p data-reveal className="text-ink-muted mx-auto mt-10 max-w-md text-center">
           <Placeholder>
             Intersection statement — what a client gets because all three overlap in one
             person. From §5.
@@ -68,7 +69,7 @@ export function Expertise() {
 
         <dl className="mt-20 grid gap-10 md:grid-cols-3">
           {domains.map((domain) => (
-            <div key={domain.label} className="border-line border-t pt-6">
+            <div key={domain.label} data-reveal className="border-line border-t pt-6">
               <dt className="font-display text-ink text-xl font-medium">{domain.label}</dt>
               <dd className="text-ink-muted mt-3 leading-relaxed">
                 <Placeholder>{domain.blurb}</Placeholder>
