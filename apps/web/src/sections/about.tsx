@@ -2,7 +2,7 @@ import { Placeholder } from "@/components/placeholder";
 
 export function About() {
   return (
-    <section id="about" aria-labelledby="about-heading" className="border-line border-t">
+    <section id="about" aria-labelledby="about-heading" className="border-line scroll-mt-16 border-t">
       <div className="mx-auto grid max-w-6xl gap-12 px-6 py-28 md:grid-cols-[1fr_2fr] md:gap-16 md:px-8">
         <div className="md:sticky md:top-28 md:self-start">
           <p className="text-ink-muted text-sm font-medium tracking-[0.2em] uppercase">

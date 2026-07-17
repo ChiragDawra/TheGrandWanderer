@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Inter, Fraunces } from "next/font/google";
+import { SmoothScroll } from "@/components/smooth-scroll";
 import "./globals.css";
 
 /* §3.3 — Display: Clash Display (self-hosted, Fontshare FFL license in src/fonts).
@@ -45,7 +46,10 @@ export default function RootLayout({
       lang="en"
       className={`${clashDisplay.variable} ${inter.variable} ${fraunces.variable}`}
     >
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <SmoothScroll />
+        {children}
+      </body>
     </html>
   );
 }

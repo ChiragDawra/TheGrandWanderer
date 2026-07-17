@@ -3,7 +3,7 @@ import { Placeholder } from "@/components/placeholder";
 /** Stub target for CTA anchors. The real form + CRM pipeline is Sprint 5. */
 export function ContactStub() {
   return (
-    <section id="contact" aria-labelledby="contact-heading" className="border-line border-t">
+    <section id="contact" aria-labelledby="contact-heading" className="border-line scroll-mt-16 border-t">
       <div className="mx-auto max-w-6xl px-6 py-24 md:px-8">
         <h2 id="contact-heading" className="font-display text-ink text-3xl font-semibold">
           Contact

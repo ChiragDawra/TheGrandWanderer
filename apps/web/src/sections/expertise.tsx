@@ -23,7 +23,7 @@ const domains = [
    single amber accent (§3.2). */
 export function Expertise() {
   return (
-    <section id="expertise" aria-labelledby="expertise-heading" className="border-line border-t">
+    <section id="expertise" aria-labelledby="expertise-heading" className="border-line scroll-mt-16 border-t">
       <div className="mx-auto max-w-6xl px-6 py-28 md:px-8">
         <p className="text-ink-muted text-sm font-medium tracking-[0.2em] uppercase">
           02 — Domain expertise

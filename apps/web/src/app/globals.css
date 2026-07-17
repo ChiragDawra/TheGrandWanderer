@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
+@import "lenis/dist/lenis.css";
 
 /* The site is a committed dark design (§3.2) — no light-mode flip. */
 body {
