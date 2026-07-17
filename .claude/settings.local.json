@@ -10,7 +10,8 @@
       "Bash(git checkout *)",
       "Bash(pnpm install *)",
       "Bash(git add *)",
-      "Bash(git commit -m 'chore: init monorepo workspace — pnpm workspaces, prettier, gitignore, README *)"
+      "Bash(git commit -m 'chore: init monorepo workspace — pnpm workspaces, prettier, gitignore, README *)",
+      "Bash(pnpm dlx *)"
     ]
   }
 }

@@ -1,0 +1,53 @@
+/**
+ * Design tokens — single source of truth.
+ * Mirrors PORTFOLIO_MASTER_PLAN.md §3.2 (color), §3.3 (type), §3.4 (motion).
+ * Do not add colors outside this palette — amber is one accent per viewport, max.
+ */
+
+:root {
+  /* ---- §3.2 Color Palette (exact plan names) ---- */
+  --bg-base: #0b0f1a; /* primary background, near-black indigo-navy */
+  --bg-elevated: #111827; /* cards, panels */
+  --ink-primary: #f5f3ee; /* primary text, warm off-white */
+  --ink-muted: #9ca3af; /* secondary text */
+  --accent-amber: #e8a945; /* CTAs, highlights, hover states — sparingly */
+  --accent-amber-dim: #b9832f; /* amber on dark, less shout */
+  --line: #1f2937; /* hairlines, dividers */
+  --success: #34d399; /* pipeline "won" states, admin only */
+
+  /* ---- §3.4 Motion budget ----
+     Micro-interactions 200–400ms; hero entrance 600–800ms; nothing above 800ms.
+     Consumed by CSS transitions and GSAP (Sprint 2) via var(). */
+  --duration-fast: 200ms;
+  --duration-base: 300ms;
+  --duration-slow: 400ms;
+  --duration-hero: 700ms;
+}
+
+/* ---- §3.3 Typography ----
+   Declared via @theme so Tailwind emits both the utilities (font-display,
+   font-body, font-serif-accent, ease-out-soft) and the :root variables.
+   Font files are self-hosted in Sprint 1 — until then, stacks fall back to
+   system fonts. Display: Clash Display · Body: Inter · Serif accent: Fraunces. */
+@theme {
+  --font-display:
+    "Clash Display", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif-accent: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Utility mapping for the palette: bg-base, bg-elevated, text-ink,
+   text-ink-muted, text-accent, text-accent-dim, border-line, text-success.
+   `inline` so utilities resolve the raw token vars above at runtime. */
+@theme inline {
+  --color-base: var(--bg-base);
+  --color-elevated: var(--bg-elevated);
+  --color-ink: var(--ink-primary);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent: var(--accent-amber);
+  --color-accent-dim: var(--accent-amber-dim);
+  --color-line: var(--line);
+  --color-success: var(--success);
+}
