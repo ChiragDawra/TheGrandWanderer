@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiFetch } from "@/lib/api";
 
@@ -42,6 +42,12 @@ export default function PipelinePage() {
   const [selected, setSelected] = useState<Inquiry | null>(null);
   const [banner, setBanner] = useState("");
   const [noteDraft, setNoteDraft] = useState("");
+  const drawerRef = useRef<HTMLElement | null>(null);
+
+  // Move focus into the drawer when it opens (WCAG focus management).
+  useEffect(() => {
+    if (selected) drawerRef.current?.focus();
+  }, [selected]);
 
   const load = useCallback(async () => {
     const res = await apiFetch("/api/inquiries");
@@ -202,7 +208,9 @@ export default function PipelinePage() {
         <aside
           role="dialog"
           aria-label={`Inquiry from ${selected.name}`}
-          className="border-line bg-elevated fixed inset-y-0 right-0 z-50 w-full max-w-md overflow-y-auto border-l p-6 shadow-2xl"
+          ref={drawerRef}
+          tabIndex={-1}
+          className="border-line bg-elevated fixed inset-y-0 right-0 z-50 w-full max-w-md overflow-y-auto border-l p-6 shadow-2xl focus:outline-none"
         >
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -230,6 +238,28 @@ export default function PipelinePage() {
           <p className="text-ink border-line mt-5 rounded-md border p-4 text-sm leading-relaxed whitespace-pre-wrap">
             {selected.message}
           </p>
+
+          {/* Keyboard/touch path for status changes — drag is mouse-only (WCAG 2.1.1). */}
+          <label className="mt-5 block">
+            <span className="text-ink-muted mb-2 block text-xs font-medium tracking-[0.15em] uppercase">
+              Status
+            </span>
+            <select
+              value={selected.status}
+              onChange={(e) => {
+                const status = e.target.value as Status;
+                setSelected((s) => (s ? { ...s, status } : s));
+                void moveTo(selected.id, status);
+              }}
+              className="border-line bg-base/40 text-ink w-full rounded-md border px-3 py-2 text-sm focus:border-accent-dim focus:outline-none"
+            >
+              {COLUMNS.map((c) => (
+                <option key={c.key} value={c.key}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </label>
 
           <h3 className="text-ink-muted mt-6 mb-2 text-xs font-medium tracking-[0.15em] uppercase">
             Notes
