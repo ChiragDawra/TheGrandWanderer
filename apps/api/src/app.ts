@@ -8,6 +8,7 @@ import { env, isProd } from "./env.ts";
 import { logger } from "./logger.ts";
 import { globalLimiter } from "./middleware/rate-limit.ts";
 import { authRouter } from "./routes/auth.ts";
+import { inquiriesRouter } from "./routes/inquiries.ts";
 
 interface HttpError extends Error {
   status?: number;
@@ -37,6 +38,7 @@ export function createApp() {
   });
 
   app.use("/auth", authRouter);
+  app.use("/api/inquiries", inquiriesRouter);
 
   app.use((_req, res) => {
     res.status(404).json({ error: "Not Found" });

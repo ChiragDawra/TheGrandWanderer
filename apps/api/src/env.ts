@@ -15,6 +15,9 @@ const envSchema = z.object({
   // Optional in dev (in-memory rate-limit store); REQUIRED in production —
   // enforced with a hard boot failure in middleware/rate-limit.ts.
   REDIS_URL: z.string().optional(),
+  // Sprint 5: unset ⇒ email sending is stubbed to structured logs.
+  RESEND_API_KEY: z.string().optional(),
+  NOTIFY_EMAIL: z.email().optional(),
 });
 
 export const env = envSchema.parse(process.env);
