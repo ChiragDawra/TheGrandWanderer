@@ -55,3 +55,11 @@ export const contactLimiter = rateLimit({
   limit: 5,
   store: makeStore("rl:contact:"),
 });
+
+/** Public analytics ingestion — roomy enough for real browsing, spam-capped. */
+export const eventsLimiter = rateLimit({
+  ...common,
+  windowMs: 15 * 60 * 1000,
+  limit: 120,
+  store: makeStore("rl:events:"),
+});
