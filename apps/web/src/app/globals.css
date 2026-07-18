@@ -56,6 +56,49 @@ body {
   );
 }
 
+/* ---- S2 cinema mode (§4-S2). The class is added by buildS2, so none of
+   this ever applies under reduced motion or without JS — there the beats
+   stay a readable grid. GSAP owns every transform on these elements
+   (no Tailwind/CSS translate here — see s0 letterbox lesson). ---- */
+.s2-cinema [data-s2-beats] {
+  position: static;
+}
+.s2-cinema [data-s2-beat] {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(480px, 82vw);
+  margin: 0;
+  z-index: 20;
+  opacity: 0;
+  background: color-mix(in srgb, var(--ink) 88%, transparent);
+  border-color: color-mix(in srgb, var(--dusk-magenta) 55%, transparent);
+}
+.s2-cinema [data-s2-hook-flow],
+.s2-cinema [data-s2-heading] {
+  opacity: 0;
+}
+/* Halftone burst: comic dots ring, only exists in cinema mode. */
+.s2-burst {
+  display: none;
+}
+.s2-cinema .s2-burst {
+  display: block;
+  position: absolute;
+  inset: -3.5rem;
+  z-index: -1;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--dusk-magenta) 55%, transparent) 1.2px,
+    transparent 1.3px
+  );
+  background-size: 14px 14px;
+  mask-image: radial-gradient(circle, black 30%, transparent 68%);
+  opacity: 0;
+}
+
 /* Native anchor smoothing until Lenis lands (Sprint 2); §3.4 reduced-motion. */
 html {
   scroll-behavior: smooth;

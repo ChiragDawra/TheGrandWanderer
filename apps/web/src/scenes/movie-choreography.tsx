@@ -7,15 +7,16 @@ import { MOBILE_SCROLL_FACTOR, SCENES, type SceneId } from "./scene-config";
 import type { SceneBuilder } from "./types";
 import { buildS0 } from "./s0-title/timeline";
 import { buildS1 } from "./s1-rooftop/timeline";
+import { buildS2 } from "./s2-traversal/timeline";
 import { skeletonIntro } from "./skeleton-intro";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-/* S0–S1 are real; remaining scenes run the skeleton intro until their gates land. */
+/* S0–S2 are real; remaining scenes run the skeleton intro until their gates land. */
 const BUILDERS: Record<SceneId, SceneBuilder> = {
   s0: buildS0,
   s1: buildS1,
-  s2: skeletonIntro,
+  s2: buildS2,
   s3: skeletonIntro,
   s4: skeletonIntro,
   s5: skeletonIntro,

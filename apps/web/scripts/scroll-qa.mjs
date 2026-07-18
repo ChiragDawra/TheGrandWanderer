@@ -1,17 +1,18 @@
 /**
  * Scroll-position QA for the movie (§7 loop tooling).
- * Usage: node scripts/scroll-qa.mjs <outdir> <name> <y1,y2,...> [url]
+ * Usage: node scripts/scroll-qa.mjs <outdir> <name> <y1,y2,...> [url] [WxH]
  * Screenshots the viewport at each absolute scroll offset (px) after letting
  * the scrub settle. Fails loudly on console errors / pageerrors.
  */
 import { chromium } from "playwright";
 
-const [outdir = ".", name = "scroll", list = "0", url = "http://localhost:3000"] =
+const [outdir = ".", name = "scroll", list = "0", url = "http://localhost:3000", size = "1440x900"] =
   process.argv.slice(2);
 const offsets = list.split(",").map(Number);
+const [width, height] = size.split("x").map(Number);
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const page = await browser.newPage({ viewport: { width, height } });
 const errors = [];
 page.on("console", (m) => m.type() === "error" && errors.push(`console.error: ${m.text()}`));
 page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
