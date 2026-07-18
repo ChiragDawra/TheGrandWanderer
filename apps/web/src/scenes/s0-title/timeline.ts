@@ -54,8 +54,11 @@ export const buildS0: SceneBuilder = ({ section, tl, isMobile }) => {
     entrance.from(identity, { y: 18, opacity: 0, duration: 0.4, ease: "power2.out" }, 0.6);
   }
   if (barTop && barBottom) {
-    gsap.set(barTop, { yPercent: -100 });
-    gsap.set(barBottom, { yPercent: 100 });
+    /* The bars park off-screen via Tailwind translate classes (the CSS
+       `translate` property). GSAP folds that into its own `y` on first
+       touch, so zero `y` explicitly or the bars keep a phantom −100%. */
+    gsap.set(barTop, { y: 0, yPercent: -100 });
+    gsap.set(barBottom, { y: 0, yPercent: 100 });
     entrance.to([barTop, barBottom], { yPercent: 0, duration: 0.5, ease: "power2.out" }, 0.2);
   }
 
