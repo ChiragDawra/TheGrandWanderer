@@ -11,7 +11,13 @@
       "Bash(pnpm install *)",
       "Bash(git add *)",
       "Bash(git commit -m 'chore: init monorepo workspace — pnpm workspaces, prettier, gitignore, README *)",
-      "Bash(pnpm dlx *)"
+      "Bash(pnpm dlx *)",
+      "Bash(grep -nE '^#{1,3} ' /Users/chiragdawra/Desktop/Portfolio/TheGrandWanderer/PORTFOLIO_MASTER_PLAN.md)",
+      "Skill(claude-in-chrome)",
+      "Bash(git -C /Users/chiragdawra/Desktop/Portfolio/TheGrandWanderer status --short)",
+      "Bash(git -C /Users/chiragdawra/Desktop/Portfolio/TheGrandWanderer branch -a)",
+      "Bash(pnpm typecheck *)",
+      "Bash(pnpm lint *)"
     ]
   }
 }
