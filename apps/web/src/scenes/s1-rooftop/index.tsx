@@ -1,24 +1,47 @@
 import { Placeholder } from "@/components/placeholder";
 import { SceneShell } from "../scene-shell";
 import { SCENES } from "../scene-config";
+import Skyline from "../s0-title/skyline";
+import Rooftop from "./rooftop";
 
 const scene = SCENES[1];
 
 const ROLE_CHIPS = ["SDE", "AI Engineer", "UI/UX-obsessed"];
 
 /**
- * S1 — Rooftop (§4-S1). Gate A skeleton: holographic About panel content as
- * a designed still. Gate B adds the Wanderer perch pose, rooftop parallax
- * planes, and the panel boot-up flicker.
+ * S1 — Rooftop (§4-S1). Dusk rooftop overlooking the city: Wanderer perched
+ * left third with his back to camera, holographic About panel right
+ * two-thirds. Parallax on scrub: sky slowest, skyline mid, rooftop fast.
+ * Reduced-motion still: everything visible, panel stable, no tilt.
  */
 export function SceneS1() {
   return (
-    <SceneShell scene={scene} className="bg-gradient-to-b from-[var(--ink)] to-[var(--dusk-indigo)]">
-      <div data-scene-inner className="mx-auto grid w-full max-w-6xl gap-10 px-6 md:grid-cols-3 md:px-8">
-        {/* Wanderer perch pose lands here in Gate B (left third). */}
-        <div aria-hidden className="hidden md:block" />
+    <SceneShell scene={scene} className="bg-night">
+      {/* Plane 1+2: dusk sky + city (the S0 skyline cameos as the distance). */}
+      <div data-s1-sky aria-hidden className="absolute inset-0">
+        <Skyline className="h-full w-full" />
+      </div>
+      {/* Plane 3: rooftop foreground. */}
+      <div data-s1-roof aria-hidden className="absolute inset-x-0 bottom-0 h-[26svh]">
+        <Rooftop className="h-full w-full" />
+      </div>
 
-        <div className="border-holo/30 bg-night/60 rounded-lg border p-6 md:col-span-2 md:p-10">
+      <div
+        data-scene-inner
+        className="relative z-10 mx-auto grid w-full max-w-6xl items-end gap-10 px-6 pb-[18svh] md:grid-cols-3 md:items-center md:px-8 md:pb-0"
+      >
+        {/* The Wanderer, perch pose, back to camera (rig mounts here). */}
+        <div
+          data-s1-wanderer
+          aria-hidden
+          className="pointer-events-none hidden h-[42svh] self-end md:block"
+        />
+
+        {/* Holographic About panel — boots on enter (flicker → stable). */}
+        <div
+          data-s1-panel
+          className="holo-panel border-holo/40 bg-night/70 relative rounded-lg border p-6 md:col-span-2 md:p-10"
+        >
           <h2
             id="s1-heading"
             className="font-title text-holo text-3xl tracking-wide uppercase md:text-4xl"
@@ -32,11 +55,13 @@ export function SceneS1() {
           </p>
           <ul className="mt-8 flex flex-wrap gap-3" aria-label="Roles">
             {ROLE_CHIPS.map((chip) => (
-              <li
-                key={chip}
-                className="border-holo/40 text-holo rounded-full border px-4 py-1.5 text-sm tracking-wide"
-              >
-                {chip}
+              <li key={chip}>
+                <span
+                  data-s1-chip
+                  className="border-holo/40 text-holo hover:border-holo hover:text-ink inline-block rounded-full border px-4 py-1.5 text-sm tracking-wide transition-colors duration-300"
+                >
+                  {chip}
+                </span>
               </li>
             ))}
           </ul>

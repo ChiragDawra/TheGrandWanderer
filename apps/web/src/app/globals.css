@@ -41,6 +41,21 @@ body {
   scroll-snap-type: none;
 }
 
+/* Hologram surface (§3.4 toolkit): static scanlines via repeating gradient —
+   never animated; GSAP only touches the panel's transform/opacity. */
+.holo-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--holo-cyan) 6%, transparent) 0 1px,
+    transparent 1px 3px
+  );
+}
+
 /* Native anchor smoothing until Lenis lands (Sprint 2); §3.4 reduced-motion. */
 html {
   scroll-behavior: smooth;
