@@ -44,6 +44,13 @@
   --font-display: var(--font-clash-display), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-serif-accent: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  /* v2 (§3.3): font-title (slams/headings), font-comic (SFX/chips),
+     font-poster (WANTED headlines), font-typewriter (poster body). */
+  --font-title: var(--font-anton), Impact, ui-sans-serif, sans-serif;
+  --font-comic: var(--font-bangers), Impact, ui-sans-serif, sans-serif;
+  --font-poster: var(--font-rye), Georgia, serif;
+  --font-typewriter: var(--font-special-elite), "Courier New", monospace;
 }
 
 @theme {
