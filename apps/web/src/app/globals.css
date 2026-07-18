@@ -49,4 +49,8 @@ html {
   html {
     scroll-behavior: auto;
   }
+  /* Graphic Novel mode (§7.4): cinema chrome never renders. */
+  [data-letterbox] {
+    display: none;
+  }
 }
