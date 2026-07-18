@@ -212,7 +212,8 @@ function Field() {
     []
   );
 
-  useFrame((_state, delta) => {
+  useFrame((_state, rawDelta) => {
+    const delta = Math.min(rawDelta, 0.05);
     uniforms.uTime.value += delta;
 
     const v = viewport.getCurrentViewport(camera, [0, 0, 0]);
@@ -264,15 +265,31 @@ function Field() {
   );
 }
 
+function Driver({ active }: { active: boolean }) {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    if (!active) return;
+    let raf: number;
+    const loop = () => {
+      invalidate();
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [active, invalidate]);
+  return null;
+}
+
 export default function Constellation({ active }: { active: boolean }) {
   return (
     <Canvas
-      frameloop={active ? "always" : "never"}
+      frameloop="demand"
       camera={{ position: [0, 0, 11], fov: 55 }}
       dpr={[1, 1.5]}
       gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
       style={{ pointerEvents: "none" }}
     >
+      <Driver active={active} />
       <Field />
     </Canvas>
   );

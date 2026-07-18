@@ -2,6 +2,7 @@
 
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
+import { useWebGLAllowed } from "@/components/webgl/use-webgl-allowed";
 
 const Constellation = dynamic(() => import("./constellation"), { ssr: false });
 
@@ -28,21 +29,17 @@ export function HeroScene() {
   const [visible, setVisible] = useState(true);
   const ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const finePointer = window.matchMedia("(pointer: fine)").matches;
-    const saveData =
-      (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ===
-      true;
-    if (reduced || !finePointer || saveData) return;
+  const allowed = useWebGLAllowed();
 
+  useEffect(() => {
+    if (!allowed) return;
     const load = () => setReady(true);
     if ("requestIdleCallback" in window) {
       requestIdleCallback(load, { timeout: 2500 });
     } else {
       setTimeout(load, 400);
     }
-  }, []);
+  }, [allowed]);
 
   useEffect(() => {
     if (!ready || !ref.current) return;
