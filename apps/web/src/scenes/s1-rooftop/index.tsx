@@ -3,6 +3,7 @@ import { SceneShell } from "../scene-shell";
 import { SCENES } from "../scene-config";
 import Skyline from "../s0-title/skyline";
 import Rooftop from "./rooftop";
+import { Wanderer } from "../wanderer";
 
 const scene = SCENES[1];
 
@@ -34,8 +35,10 @@ export function SceneS1() {
         <div
           data-s1-wanderer
           aria-hidden
-          className="pointer-events-none hidden h-[42svh] self-end md:block"
-        />
+          className="pointer-events-none hidden h-[42svh] self-end md:-mb-[22svh] md:block"
+        >
+          <Wanderer pose="perch" className="h-full" />
+        </div>
 
         {/* Holographic About panel — boots on enter (flicker → stable). */}
         <div
