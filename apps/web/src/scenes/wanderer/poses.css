@@ -1,0 +1,96 @@
+/* Wanderer pose library (§3.1). Pure static CSS: each pose rotates the rig's
+   `data-w` groups about the JOINTS pivots (joints.ts) via transform-box:
+   view-box, so a pose is just a class — it renders identically in Graphic
+   Novel mode and under the film, where GSAP only ever transforms the OUTER
+   container (never these groups; see the S0 translate lesson).
+
+   Sign convention (SVG, y-down): positive deg = clockwise on screen. The
+   figure faces viewer-right, so negative swings a hanging limb forward. */
+
+[data-wanderer] [data-w] {
+  transform-box: view-box;
+}
+
+/* Pivots, straight from joints.ts — origins never change per pose. */
+[data-wanderer] [data-w="figure"] { transform-origin: 100px 153px; }
+[data-wanderer] [data-w="head"] { transform-origin: 100px 62px; }
+[data-wanderer] [data-w="arm-u-r"] { transform-origin: 119px 82px; }
+[data-wanderer] [data-w="arm-f-r"] { transform-origin: 130px 124px; }
+[data-wanderer] [data-w="hand-r"] { transform-origin: 135px 162px; }
+[data-wanderer] [data-w="arm-u-l"] { transform-origin: 81px 82px; }
+[data-wanderer] [data-w="arm-f-l"] { transform-origin: 70px 124px; }
+[data-wanderer] [data-w="hand-l"] { transform-origin: 65px 162px; }
+[data-wanderer] [data-w="leg-t-r"] { transform-origin: 110px 158px; }
+[data-wanderer] [data-w="leg-s-r"] { transform-origin: 116px 214px; }
+[data-wanderer] [data-w="foot-r"] { transform-origin: 118px 280px; }
+[data-wanderer] [data-w="leg-t-l"] { transform-origin: 90px 158px; }
+[data-wanderer] [data-w="leg-s-l"] { transform-origin: 84px 214px; }
+[data-wanderer] [data-w="foot-l"] { transform-origin: 82px 280px; }
+
+/* ---- perch (S1): crouched on the parapet edge, gaze out over the city. */
+.pose-perch [data-w="figure"] { transform: rotate(10deg); }
+.pose-perch [data-w="head"] { transform: rotate(-14deg); }
+.pose-perch [data-w="leg-t-l"] { transform: rotate(-80deg); }
+.pose-perch [data-w="leg-s-l"] { transform: rotate(95deg); }
+.pose-perch [data-w="foot-l"] { transform: rotate(-12deg); }
+.pose-perch [data-w="leg-t-r"] { transform: rotate(-68deg); }
+.pose-perch [data-w="leg-s-r"] { transform: rotate(86deg); }
+.pose-perch [data-w="foot-r"] { transform: rotate(-14deg); }
+.pose-perch [data-w="arm-u-l"] { transform: rotate(-38deg); }
+.pose-perch [data-w="arm-f-l"] { transform: rotate(-24deg); }
+.pose-perch [data-w="arm-u-r"] { transform: rotate(-30deg); }
+.pose-perch [data-w="arm-f-r"] { transform: rotate(-28deg); }
+
+/* ---- leap: launch off the edge — chest open, lead knee driven up. */
+.pose-leap [data-w="figure"] { transform: rotate(-6deg); }
+.pose-leap [data-w="head"] { transform: rotate(-10deg); }
+.pose-leap [data-w="arm-u-l"] { transform: rotate(-150deg); }
+.pose-leap [data-w="arm-f-l"] { transform: rotate(-18deg); }
+.pose-leap [data-w="arm-u-r"] { transform: rotate(118deg); }
+.pose-leap [data-w="arm-f-r"] { transform: rotate(26deg); }
+.pose-leap [data-w="leg-t-l"] { transform: rotate(-56deg); }
+.pose-leap [data-w="leg-s-l"] { transform: rotate(58deg); }
+.pose-leap [data-w="foot-l"] { transform: rotate(-10deg); }
+.pose-leap [data-w="leg-t-r"] { transform: rotate(32deg); }
+.pose-leap [data-w="leg-s-r"] { transform: rotate(46deg); }
+.pose-leap [data-w="foot-r"] { transform: rotate(16deg); }
+
+/* ---- swing (S2): hanging from the bracer-hand line, legs trailing. */
+.pose-swing [data-w="figure"] { transform: rotate(10deg); }
+.pose-swing [data-w="head"] { transform: rotate(-8deg); }
+.pose-swing [data-w="arm-u-l"] { transform: rotate(-160deg); }
+.pose-swing [data-w="arm-f-l"] { transform: rotate(-8deg); }
+.pose-swing [data-w="hand-l"] { transform: rotate(-14deg); }
+.pose-swing [data-w="arm-u-r"] { transform: rotate(34deg); }
+.pose-swing [data-w="arm-f-r"] { transform: rotate(40deg); }
+.pose-swing [data-w="leg-t-l"] { transform: rotate(30deg); }
+.pose-swing [data-w="leg-s-l"] { transform: rotate(48deg); }
+.pose-swing [data-w="foot-l"] { transform: rotate(20deg); }
+.pose-swing [data-w="leg-t-r"] { transform: rotate(50deg); }
+.pose-swing [data-w="leg-s-r"] { transform: rotate(58deg); }
+.pose-swing [data-w="foot-r"] { transform: rotate(24deg); }
+
+/* ---- land: impact crouch, near hand to the deck, far arm swept back. */
+.pose-land [data-w="figure"] { transform: rotate(18deg); }
+.pose-land [data-w="head"] { transform: rotate(-16deg); }
+.pose-land [data-w="leg-t-l"] { transform: rotate(-72deg); }
+.pose-land [data-w="leg-s-l"] { transform: rotate(100deg); }
+.pose-land [data-w="foot-l"] { transform: rotate(-20deg); }
+.pose-land [data-w="leg-t-r"] { transform: rotate(38deg); }
+.pose-land [data-w="leg-s-r"] { transform: rotate(14deg); }
+.pose-land [data-w="foot-r"] { transform: rotate(18deg); }
+.pose-land [data-w="arm-u-l"] { transform: rotate(-26deg); }
+.pose-land [data-w="arm-f-l"] { transform: rotate(6deg); }
+.pose-land [data-w="hand-l"] { transform: rotate(12deg); }
+.pose-land [data-w="arm-u-r"] { transform: rotate(128deg); }
+.pose-land [data-w="arm-f-r"] { transform: rotate(22deg); }
+
+/* ---- wrist-check: reading the amber bracer, chin down. */
+.pose-wrist-check [data-w="head"] { transform: rotate(16deg); }
+.pose-wrist-check [data-w="arm-u-l"] { transform: rotate(-24deg); }
+.pose-wrist-check [data-w="arm-f-l"] { transform: rotate(-100deg); }
+.pose-wrist-check [data-w="hand-l"] { transform: rotate(-10deg); }
+.pose-wrist-check [data-w="arm-u-r"] { transform: rotate(10deg); }
+.pose-wrist-check [data-w="arm-f-r"] { transform: rotate(18deg); }
+.pose-wrist-check [data-w="leg-t-l"] { transform: rotate(4deg); }
+.pose-wrist-check [data-w="leg-t-r"] { transform: rotate(-4deg); }
