@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Placeholder } from "@/components/placeholder";
-import { ScreenshotSlot } from "@/components/screenshot-slot";
+import { DistortionSlot } from "@/components/distortion-slot";
 import { projects } from "@/data/projects";
 
 /**
@@ -48,7 +48,7 @@ export function Work() {
                   data-track-slug={project.slug}
                   className="group border-line bg-elevated/40 hover:border-accent-dim block rounded-xl border p-5 transition-colors duration-300"
                 >
-                  <ScreenshotSlot title={project.title} note="Capture from §5" />
+                  <DistortionSlot title={project.title} note="Capture from §5" />
                   <div className="mt-5 flex items-baseline justify-between gap-4">
                     <h3 className="font-display text-ink text-2xl font-medium tracking-tight">
                       {project.title}
