@@ -10,10 +10,21 @@
   --bg-elevated: #111827; /* cards, panels */
   --ink-primary: #f5f3ee; /* primary text, warm off-white */
   --ink-muted: #9ca3af; /* secondary text */
-  --accent-amber: #e8a945; /* CTAs, highlights, hover states — sparingly */
+  --accent-amber: #e8a33d; /* CTAs, highlights, hover states — sparingly (v2 value) */
   --accent-amber-dim: #b9832f; /* amber on dark, less shout */
   --line: #1f2937; /* hairlines, dividers */
   --success: #34d399; /* pipeline "won" states, admin only */
+
+  /* ---- Palette v2 — WANDERER_CINEMATIC_PLAN §3.2 (public-site movie).
+     v1 tokens above stay live for /admin and /work/[slug]. Raw names match
+     the plan table exactly; --accent-amber is shared (brand thread). ---- */
+  --ink: #0a0e1b; /* night city base, text-on-light */
+  --dusk-indigo: #1d1b3a; /* sky ramp low */
+  --dusk-violet: #3d2462; /* sky ramp mid */
+  --dusk-magenta: #b03a6a; /* sky glow, RGB-split channel */
+  --holo-cyan: #45e6dc; /* holograms, HUD, RGB-split channel */
+  --paper: #e8d9b0; /* wanted posters */
+  --paper-ink: #2a1f14; /* poster print */
 
   /* ---- §3.4 Motion budget ----
      Micro-interactions 200–400ms; hero entrance 600–800ms; nothing above 800ms.
@@ -51,4 +62,17 @@
   --color-accent-dim: var(--accent-amber-dim);
   --color-line: var(--line);
   --color-success: var(--success);
+}
+
+/* v2 utility mapping (movie scenes): bg-night, bg/text-dusk-*, text-holo,
+   bg-paper, text-paper-ink. `night` (not `ink`) avoids colliding with the
+   v1 text-ink utility — raw var(--ink) stays available for gradients. */
+@theme inline {
+  --color-night: var(--ink);
+  --color-dusk-indigo: var(--dusk-indigo);
+  --color-dusk-violet: var(--dusk-violet);
+  --color-dusk-magenta: var(--dusk-magenta);
+  --color-holo: var(--holo-cyan);
+  --color-paper: var(--paper);
+  --color-paper-ink: var(--paper-ink);
 }
