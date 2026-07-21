@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import gsap from 'gsap'
 import ScrollTrigger from 'gsap/ScrollTrigger'
@@ -78,9 +78,18 @@ const DESTINATIONS = [
 export default function TravelSection() {
   const wrapRef  = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
+  const [pinned, setPinned] = useState(false)
 
   useEffect(() => {
-    if (!wrapRef.current || !trackRef.current) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const coarse  = window.matchMedia('(pointer: coarse)').matches
+    // Pin-and-drag scroll-jacking is high-risk on touch/mobile Safari and must
+    // respect reduced-motion — both fall back to native horizontal scroll below.
+    setPinned(!reduced && !coarse)
+  }, [])
+
+  useEffect(() => {
+    if (!pinned || !wrapRef.current || !trackRef.current) return
 
     const ctx = gsap.context(() => {
       const totalScroll = trackRef.current!.scrollWidth - window.innerWidth
@@ -99,18 +108,22 @@ export default function TravelSection() {
     }, wrapRef)
 
     return () => ctx.revert()
-  }, [])
+  }, [pinned])
 
   return (
-    <div ref={wrapRef} id="travel" className="overflow-hidden">
+    <div
+      ref={wrapRef}
+      id="travel"
+      className={pinned ? 'overflow-hidden' : 'overflow-x-auto snap-x snap-mandatory'}
+    >
       <div
         ref={trackRef}
         className="flex"
-        style={{ width: `${(DESTINATIONS.length + 1) * 100}vw`, height: '100vh' }}
+        style={{ width: pinned ? `${(DESTINATIONS.length + 1) * 100}vw` : 'max-content', height: '100vh' }}
       >
         {/* Intro panel */}
         <div
-          className="relative flex-shrink-0 flex flex-col justify-between px-10 md:px-16 py-12"
+          className="relative flex-shrink-0 flex flex-col justify-between px-10 md:px-16 py-12 snap-start"
           style={{ width: '100vw', height: '100vh', background: 'var(--parch)' }}
           data-cursor="dark"
         >
@@ -134,9 +147,9 @@ export default function TravelSection() {
           </div>
 
           <div className="relative z-10 flex items-center justify-between">
-            <SectionLabel number="03" title="The Atlas" />
+            <SectionLabel number="04" title="The Atlas" />
             <span className="hidden md:block font-mono text-[10px] tracking-widest" style={{ color: 'rgba(20,16,8,0.3)' }}>
-              DRAG TO EXPLORE →
+              {pinned ? 'SCROLL TO EXPLORE →' : 'SWIPE TO EXPLORE →'}
             </span>
           </div>
 
@@ -145,6 +158,7 @@ export default function TravelSection() {
               className="mb-6"
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
               transition={{ duration: 0.7 }}
             >
               <span className="font-mono text-[11px] tracking-[0.5em]" style={{ color: 'var(--amber)' }}>
@@ -158,6 +172,7 @@ export default function TravelSection() {
                 style={{ fontSize: 'clamp(56px, 10vw, 140px)', color: 'var(--ink)' }}
                 initial={{ y: '100%' }}
                 whileInView={{ y: 0 }}
+                viewport={{ once: true }}
                 transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
               >
                 Places
@@ -173,6 +188,7 @@ export default function TravelSection() {
                 }}
                 initial={{ y: '100%' }}
                 whileInView={{ y: 0 }}
+                viewport={{ once: true }}
                 transition={{ delay: 0.15, duration: 1, ease: [0.22, 1, 0.36, 1] }}
               >
                 & Feelings.
@@ -184,9 +200,11 @@ export default function TravelSection() {
               style={{ color: 'rgba(20,16,8,0.5)' }}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
               transition={{ delay: 0.4, duration: 0.8 }}
             >
-              I don&apos;t travel to see things. I travel to become someone slightly different — even for a weekend.
+              I don&apos;t travel to see things. I travel to become someone slightly different — even
+              for a weekend. It&apos;s the whole reason this site is called The Grand Wanderer.
             </motion.p>
           </div>
 
@@ -195,17 +213,17 @@ export default function TravelSection() {
 
         {/* Destination panels */}
         {DESTINATIONS.map((d, idx) => (
-          <DestCard key={d.num} dest={d} index={idx} />
+          <DestCard key={d.num} dest={d} index={idx} snap={!pinned} />
         ))}
       </div>
     </div>
   )
 }
 
-function DestCard({ dest: d, index }: { dest: typeof DESTINATIONS[0]; index: number }) {
+function DestCard({ dest: d, index, snap }: { dest: typeof DESTINATIONS[0]; index: number; snap: boolean }) {
   return (
     <div
-      className="relative flex-shrink-0 flex flex-col justify-between px-10 md:px-14 py-12 overflow-hidden"
+      className={`relative flex-shrink-0 flex flex-col justify-between px-10 md:px-14 py-12 overflow-hidden ${snap ? 'snap-start' : ''}`}
       style={{ width: '100vw', height: '100vh', background: d.bg }}
       data-cursor="light"
     >
@@ -258,6 +276,7 @@ function DestCard({ dest: d, index }: { dest: typeof DESTINATIONS[0]; index: num
           style={{ fontSize: 'clamp(48px, 8vw, 110px)', color: '#fff' }}
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
         >
           {d.name}
@@ -268,6 +287,7 @@ function DestCard({ dest: d, index }: { dest: typeof DESTINATIONS[0]; index: num
           style={{ color: `${d.accent}99` }}
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
           transition={{ delay: 0.2, duration: 0.6 }}
         >
           {d.region}
@@ -290,6 +310,7 @@ function DestCard({ dest: d, index }: { dest: typeof DESTINATIONS[0]; index: num
           style={{ color: 'rgba(255,255,255,0.55)' }}
           initial={{ opacity: 0, y: 15 }}
           whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
           transition={{ delay: 0.35, duration: 0.8 }}
         >
           &ldquo;{d.note}&rdquo;

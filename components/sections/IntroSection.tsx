@@ -1,11 +1,14 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import SectionLabel  from '@/components/ui/SectionLabel'
-import MagneticButton from '@/components/ui/MagneticButton'
+import SectionLabel   from '@/components/ui/SectionLabel'
+import CornerDeco     from '@/components/ui/CornerDeco'
+import SplitHeadline  from '@/components/ui/SplitHeadline'
 import ScrambleText   from '@/components/ui/ScrambleText'
+import Button         from '@/components/ui/Button'
 
-const ROLES = ['Developer', 'Designer', 'Your Next Hire']
+const ROLES = ['Full-Stack Engineer', 'Security-Minded Builder', 'Interface Designer']
+const PILLARS = ['Backend', 'Security', 'AI / ML', 'Interfaces']
 
 export default function IntroSection() {
   const [roleIdx, setRoleIdx] = useState(0)
@@ -36,9 +39,9 @@ export default function IntroSection() {
 
       {/* Top bar */}
       <div className="relative z-10 flex items-center justify-between">
-        <SectionLabel number="00" title="Available Now" />
+        <SectionLabel number="00" title="Open to Opportunities" />
         <div className="hidden md:flex items-center gap-6">
-          {['Cafés', 'Restaurants', 'Brands', 'Studios'].map((s, i) => (
+          {PILLARS.map((s, i) => (
             <span key={s} className="font-mono text-[10px] tracking-widest" style={{ color: 'rgba(20,16,8,0.3)' }}>
               {String(i + 1).padStart(2, '0')} {s}
             </span>
@@ -61,40 +64,21 @@ export default function IntroSection() {
           transition={{ delay: 0.3, duration: 0.6 }}
         >
           <ScrambleText
-            text="CHIRAG DAWRA · FREELANCE · WORLDWIDE"
+            text="CHIRAG DAWRA · ENGINEER + DESIGNER · WORLDWIDE"
             className="font-mono text-[11px] tracking-[0.4em]"
             delay={800}
           />
         </motion.div>
 
         {/* Name */}
-        <div className="overflow-hidden mb-2">
-          <motion.h1
-            className="font-display font-bold leading-none"
-            style={{ fontSize: 'clamp(64px,12vw,160px)', color: 'var(--ink)', letterSpacing: '-0.02em' }}
-            initial={{ y: '110%' }}
-            animate={{ y: 0 }}
-            transition={{ delay: 0.5, duration: 1, ease: [0.22,1,0.36,1] }}
-          >
-            Chirag
-          </motion.h1>
-        </div>
-        <div className="overflow-hidden mb-8">
-          <motion.h1
-            className="font-display font-bold leading-none"
-            style={{
-              fontSize:          'clamp(64px,12vw,160px)',
-              WebkitTextStroke:  '2px var(--ink)',
-              color:             'transparent',
-              letterSpacing:     '-0.02em',
-            }}
-            initial={{ y: '110%' }}
-            animate={{ y: 0 }}
-            transition={{ delay: 0.65, duration: 1, ease: [0.22,1,0.36,1] }}
-          >
-            Dawra.
-          </motion.h1>
-        </div>
+        <SplitHeadline
+          lines={['Chirag', 'Dawra.']}
+          size="clamp(64px,12vw,160px)"
+          color="var(--ink)"
+          eager
+          delay={0.5}
+          className="mb-8"
+        />
 
         {/* Role indicator */}
         <motion.div
@@ -129,8 +113,8 @@ export default function IntroSection() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.5, duration: 0.8 }}
         >
-          I build websites that make people walk in. Cafés, restaurants, and creative brands
-          that deserve a digital presence as good as their physical one.
+          I build interfaces people remember and backends that hold up under pressure —
+          this site is both a portfolio and a working demo of that.
         </motion.p>
 
         {/* CTAs */}
@@ -140,19 +124,14 @@ export default function IntroSection() {
           animate={{ opacity: 1 }}
           transition={{ delay: 1.8, duration: 0.8 }}
         >
-          <MagneticButton onClick={scrollNext}>
-            <button
-              className="group flex items-center gap-3 font-mono text-xs tracking-widest border px-7 py-3 transition-all duration-300"
-              style={{ borderColor: 'var(--amber)', color: 'var(--amber)' }}
-            >
-              SEE MY WORK
-              <span className="group-hover:translate-x-1 transition-transform">→</span>
-            </button>
-          </MagneticButton>
+          <Button onClick={scrollNext}>
+            See My Work
+            <span className="group-hover:translate-x-1 transition-transform">→</span>
+          </Button>
 
           <div className="flex flex-col gap-1">
             <span className="font-mono text-[10px] tracking-widest" style={{ color: 'rgba(20,16,8,0.3)' }}>
-              5 sections
+              full journey below
             </span>
             <span className="font-mono text-[10px] tracking-widest" style={{ color: 'rgba(20,16,8,0.3)' }}>
               scroll to fly →
@@ -171,7 +150,7 @@ export default function IntroSection() {
         <div className="flex items-center gap-3">
           <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: 'var(--amber)' }} />
           <span className="font-mono text-[10px] tracking-widest" style={{ color: 'rgba(20,16,8,0.4)' }}>
-            OPEN FOR PROJECTS WORLDWIDE
+            OPEN TO FULL-TIME & FREELANCE
           </span>
         </div>
         <span className="font-mono text-[10px] tracking-widest" style={{ color: 'rgba(20,16,8,0.25)' }}>
@@ -179,27 +158,5 @@ export default function IntroSection() {
         </span>
       </motion.div>
     </section>
-  )
-}
-
-function CornerDeco({ position }: { position: 'tl' | 'tr' | 'bl' | 'br' }) {
-  const style: React.CSSProperties = {
-    position: 'absolute', width: 40, height: 40, zIndex: 1,
-    ...(position === 'tl' ? { top: 20, left: 20 }    : {}),
-    ...(position === 'tr' ? { top: 20, right: 20 }   : {}),
-    ...(position === 'bl' ? { bottom: 20, left: 20 } : {}),
-    ...(position === 'br' ? { bottom: 20, right: 20 }: {}),
-  }
-  const b = '1px solid rgba(196,154,28,0.4)'
-  return (
-    <div style={style}>
-      <div style={{
-        width: '100%', height: '100%',
-        borderTop:    position.startsWith('t') ? b : 'none',
-        borderBottom: position.startsWith('b') ? b : 'none',
-        borderLeft:   position.endsWith('l')   ? b : 'none',
-        borderRight:  position.endsWith('r')   ? b : 'none',
-      }} />
-    </div>
   )
 }

@@ -1,49 +1,94 @@
 'use client'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis'
 import gsap  from 'gsap'
 import ScrollTrigger from 'gsap/ScrollTrigger'
 
-import CustomCursor   from '@/components/ui/CustomCursor'
-import ProgressBar    from '@/components/ui/ProgressBar'
-import SectionNav     from '@/components/ui/SectionNav'
-import IntroSection   from '@/components/sections/IntroSection'
-import BuildSection   from '@/components/sections/BuildSection'
-import ServicesSection from '@/components/sections/ServicesSection'
+import CustomCursor    from '@/components/ui/CustomCursor'
+import ProgressBar     from '@/components/ui/ProgressBar'
+import SectionNav      from '@/components/ui/SectionNav'
+import IntroSection    from '@/components/sections/IntroSection'
+import BuildSection    from '@/components/sections/BuildSection'
+import MasterySection  from '@/components/sections/MasterySection'
 import ShowcaseSection from '@/components/sections/ShowcaseSection'
+import TravelSection   from '@/components/sections/TravelSection'
 import ConnectSection  from '@/components/sections/ConnectSection'
 
 gsap.registerPlugin(ScrollTrigger)
 
 /*
   ─── 3D XYZ Journey ────────────────────────────────────────────
-  Sections live as flat planes positioned in Z-space.
-  GSAP moves the "world rig" in XYZ as the user scrolls —
-  creating a true 3D camera flythrough.
+  Four sections live as flat planes positioned in Z-space, and GSAP
+  moves the "world rig" in XYZ as the user scrolls — a true 3D
+  camera flythrough through Intro → Build → Mastery → Showcase.
+
+  Wanderer and Connect deliberately render OUTSIDE this rig, as
+  normal top-level sections right after it. Wanderer owns its own
+  pinned horizontal-drag ScrollTrigger, which cannot be nested
+  safely in here: GSAP's pin implementation relies on
+  `position: fixed` (captured by this rig's transformed ancestors
+  instead of the real viewport) and on inserting its own scroll
+  spacer (impossible — this rig's scroll height is a fixed
+  constant). Keeping Wanderer top-level preserves its interaction
+  fully rather than compromising it to fit inside the rig.
 
   World Z positions (sections face the camera at z=0):
     Intro:    z = 0
     Build:    z = −2000
-    Services: z = −4000
+    Mastery:  z = −4000
     Showcase: z = −6000
-    Connect:  z = −8000
-
-  Camera path (world rig GSAP animation = opposite of camera):
-    0   → 2000  : fly into Build     (slight X curve)
-    2000→ 4000  : fly into Services  (bank left + Y lift)
-    4000→ 6000  : fly into Showcase  (bank right + Y dip)
-    6000→ 8000  : fly into Connect   (Y rise, straighten)
   ───────────────────────────────────────────────────────────────
 */
 
 const Z_STEP = 2000
-const SECTIONS = 5
+const SECTIONS = 4
+
+interface TransitionStep {
+  rotationX?: number
+  rotationZ?: number
+  y?: number
+  ease: string
+}
+interface Transition {
+  name: string
+  mid: TransitionStep
+  end: TransitionStep
+}
+
+/*
+  Each transition is two tweens (mid → end) so velocity stays
+  continuous across the pair (they combine into one smooth arc),
+  and every transition ends at rotation 0 / y 0 so each section
+  arrives perfectly centred in the viewport.
+*/
+const TRANSITIONS: Transition[] = [
+  // Intro → Build: THE DIVE — pitch forward like cresting a hill
+  { name: 'DIVE',   mid: { rotationX: 5,          ease: 'sine.in'   }, end: { rotationX: 0, ease: 'sine.out'   } },
+  // Build → Mastery: THE BANK — horizon roll, like a plane banking
+  { name: 'BANK',   mid: { rotationZ: -8, y: 140,  ease: 'sine.in'   }, end: { rotationZ: 0, y: 0, ease: 'sine.out'   } },
+  // Mastery → Showcase: THE PLUNGE — steep nose-down + genuine drop, then catch yourself
+  { name: 'PLUNGE', mid: { rotationX: 11, y: -420, ease: 'power2.in' }, end: { rotationX: 0, y: 0, ease: 'power2.out' } },
+]
 
 export default function Portfolio() {
   const journeyRef = useRef<HTMLDivElement>(null)
   const worldRef   = useRef<HTMLDivElement>(null)
 
+  // Resolved synchronously (this component only ever renders client-side,
+  // it's dynamically imported with ssr:false) so there's no flash of the
+  // wrong layout. Reduced-motion and coarse-pointer (touch/mobile) both get
+  // the same flat, non-scroll-jacked fallback — sticky + perspective +
+  // preserve-3d + scrub is high-risk specifically on mobile Safari.
+  const [use3D] = useState(() => {
+    if (typeof window === 'undefined') return true
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const coarse  = window.matchMedia('(pointer: coarse)').matches
+    return !reduced && !coarse
+  })
+
   useEffect(() => {
+    if (!use3D) return
+
     /* ── Lenis ── */
     const lenis = new Lenis({ duration: 1.4, smoothWheel: true })
     lenis.on('scroll', ScrollTrigger.update)
@@ -58,54 +103,22 @@ export default function Portfolio() {
           trigger:             journeyRef.current,
           start:               'top top',
           end:                 'bottom bottom',
-          scrub:               1.4,          // responsive but smooth
+          scrub:               1.4,
           invalidateOnRefresh: true,
+          // Only pay the compositing cost of a 3D layer while the rig is
+          // actually in play, not for the whole page lifetime.
+          onEnter:     () => { if (worldRef.current) worldRef.current.style.willChange = 'transform' },
+          onEnterBack: () => { if (worldRef.current) worldRef.current.style.willChange = 'transform' },
+          onLeave:     () => { if (worldRef.current) worldRef.current.style.willChange = 'auto' },
+          onLeaveBack: () => { if (worldRef.current) worldRef.current.style.willChange = 'auto' },
         },
       })
 
-      /*
-        Four completely different transition characters.
-        All use ROTATION (not translation) so the scene never
-        pans off-axis — no "zoom into corner" artefact.
-
-        Matching sine.in / sine.out pairs across each two-step
-        transition keeps velocity continuous at the midpoint
-        (combined they form a perfect sine.inOut arc).
-
-        Each transition ends at rotation 0, y 0 so every section
-        arrives perfectly centred in the viewport.
-
-        ① THE DIVE    – pitch forward (rotationX) like cresting a hill
-        ② THE BANK    – horizon roll (rotationZ) like a plane banking
-        ③ THE PLUNGE  – steep nose-down + vertical drop (rotationX + y)
-        ④ THE ASCENT  – nose-up + vertical rise, slow and grand
-      */
-
-      // ① Intro → Build: THE DIVE
-      //   Camera pitches nose-down (world rotates top-away),
-      //   horizon rises, then levels out cleanly.
-      tl.to(worldRef.current, { z: 1000, rotationX:  5,  ease: 'sine.in'  })
-        .to(worldRef.current, { z: 2000, rotationX:  0,  ease: 'sine.out' })
-
-      // ② Build → Services: THE BANK
-      //   Horizon rolls to one side like an airplane banking —
-      //   combined rotationZ + subtle Y drift, no lateral pan.
-        .to(worldRef.current, { z: 3000, rotationZ: -8, y:  140, ease: 'sine.in'  })
-        .to(worldRef.current, { z: 4000, rotationZ:  0, y:    0, ease: 'sine.out' })
-
-      // ③ Services → Showcase: THE PLUNGE
-      //   Steep rotationX (nose hard down) paired with a genuine
-      //   Y-axis drop, then pulls back level — feels like falling
-      //   forward then catching yourself.
-        .to(worldRef.current, { z: 5000, rotationX: 11, y: -420, ease: 'power2.in'  })
-        .to(worldRef.current, { z: 6000, rotationX:  0, y:    0, ease: 'power2.out' })
-
-      // ④ Showcase → Connect: THE ASCENT
-      //   Nose rises (rotationX negative), world lifts on Y,
-      //   then settles with a heavier deceleration — majestic, final.
-        .to(worldRef.current, { z: 7000, rotationX: -9, y:  480, ease: 'power3.in'  })
-        .to(worldRef.current, { z: 8000, rotationX:  0, y:    0, ease: 'power3.out' })
-
+      TRANSITIONS.forEach((t, i) => {
+        const baseZ = i * Z_STEP
+        tl.to(worldRef.current, { ...t.mid, z: baseZ + Z_STEP / 2 })
+          .to(worldRef.current, { ...t.end, z: baseZ + Z_STEP })
+      })
     }, journeyRef)
 
     return () => {
@@ -113,7 +126,23 @@ export default function Portfolio() {
       gsap.ticker.remove(ticker)
       ctx.revert()
     }
-  }, [])
+  }, [use3D])
+
+  if (!use3D) {
+    return (
+      <>
+        <CustomCursor />
+        <ProgressBar />
+        <SectionNav />
+        <div id="sec-intro"    style={{ minHeight: '100vh' }}><IntroSection /></div>
+        <div id="sec-build"    style={{ minHeight: '100vh' }}><BuildSection /></div>
+        <div id="sec-mastery"  style={{ minHeight: '100vh' }}><MasterySection /></div>
+        <div id="sec-showcase" style={{ minHeight: '100vh' }}><ShowcaseSection /></div>
+        <TravelSection />
+        <ConnectSection />
+      </>
+    )
+  }
 
   return (
     <>
@@ -128,6 +157,7 @@ export default function Portfolio() {
       */}
       <div
         ref={journeyRef}
+        id="journey"
         style={{ height: `${SECTIONS * 160}vh`, position: 'relative' }}
       >
         {/* ── Sticky 3D viewport ── */}
@@ -149,7 +179,7 @@ export default function Portfolio() {
               position:      'absolute',
               inset:         0,
               transformStyle:'preserve-3d',
-              willChange:    'transform',
+              willChange:    'auto',
             }}
           >
             {/* Atmospheric depth — receding frames */}
@@ -172,22 +202,29 @@ export default function Portfolio() {
               >
                 {i === 0 && <IntroSection />}
                 {i === 1 && <BuildSection />}
-                {i === 2 && <ServicesSection />}
+                {i === 2 && <MasterySection />}
                 {i === 3 && <ShowcaseSection />}
-                {i === 4 && <ConnectSection />}
               </div>
             ))}
           </div>
         </div>
       </div>
+
+      {/* ── Wanderer + Connect: normal flow, outside the rig (see note above) ── */}
+      <TravelSection />
+      <ConnectSection />
     </>
   )
 }
 
 /* ── Atmosphere: receding frames + star-points ──────────────── */
 function AtmosphereLayer({ totalDepth }: { totalDepth: number }) {
-  const frameCount = 18
-  const dotCount   = 30
+  // Lower-power devices get roughly half the layer count — each frame/dot is
+  // an absolutely-positioned, independently-transformed div under
+  // preserve-3d, so this is a paint/composite cost, not a per-frame JS cost.
+  const lowPower   = typeof navigator !== 'undefined' && (navigator.hardwareConcurrency ?? 8) <= 4
+  const frameCount = lowPower ? 9  : 18
+  const dotCount   = lowPower ? 15 : 30
   const spacing    = totalDepth / frameCount
 
   return (

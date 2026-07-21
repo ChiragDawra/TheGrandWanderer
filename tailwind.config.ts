@@ -19,6 +19,7 @@ const config: Config = {
         neon:    '#F5E642',
         blush:   '#E8B89A',
         rust:    '#A8390D',
+        void:    '#0C1220',
       },
       fontFamily: {
         display: ['var(--font-playfair)', 'Georgia', 'serif'],
