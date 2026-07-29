@@ -1,6 +1,10 @@
 import type { Metadata } from 'next'
 import { Playfair_Display, Space_Grotesk, Space_Mono } from 'next/font/google'
 import './globals.css'
+import { tokensToCss } from '@/lib/tokens'
+import SmoothScroll from '@/features/scroll/SmoothScroll'
+import CustomCursor from '@/components/ui/CustomCursor'
+import ProgressBar from '@/components/ui/ProgressBar'
 
 const playfair = Playfair_Display({
   subsets:  ['latin'],
@@ -27,7 +31,21 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${playfair.variable} ${grotesk.variable} ${mono.variable}`}>
-      <body className="antialiased">{children}</body>
+      <head>
+        {/*
+          Design tokens, generated from lib/tokens.ts — the single
+          source that tailwind.config.ts also reads. Server-rendered
+          into <head> so the custom properties exist before first
+          paint, and so there is no codegen step to fall out of date.
+        */}
+        <style dangerouslySetInnerHTML={{ __html: tokensToCss() }} />
+      </head>
+      <body>
+        <SmoothScroll />
+        <CustomCursor />
+        <ProgressBar />
+        {children}
+      </body>
     </html>
   )
 }
