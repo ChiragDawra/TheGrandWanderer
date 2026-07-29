@@ -1,6 +1,96 @@
 import type { PaletteKey } from '@/lib/tokens'
 
 /*
+  Chapter 06 — Journal.
+
+  Two kinds of content share this chapter: the travel entries, which
+  are the spreads themselves, and the music ephemera, which are the
+  things tucked between pages.
+*/
+
+export interface Entry {
+  num: string
+  place: string
+  region: string
+  lat: string
+  lon: string
+  /** The entry itself, in the author's voice. */
+  note: string
+  tag: string
+  year: string
+  temp: string
+  accent: PaletteKey
+}
+
+/*
+  Migrated from the retired TravelSection. Each destination carried a
+  three-stop gradient in raw hex — roughly fourteen colours that
+  existed in no token system — which the paper/ink surfaces replace.
+*/
+export const ENTRIES: Entry[] = [
+  {
+    num: '01',
+    place: 'Manali',
+    region: 'Himachal Pradesh, India',
+    lat: '32.2432° N',
+    lon: '77.1892° E',
+    note: 'Where the mountains make you feel small in the best possible way. The kind of silence that rewrites you.',
+    tag: 'ALTITUDE · SOLITUDE',
+    year: '2023',
+    temp: '−8°C',
+    accent: 'navy-400',
+  },
+  {
+    num: '02',
+    place: 'Goa',
+    region: 'West Coast, India',
+    lat: '15.2993° N',
+    lon: '74.1240° E',
+    note: 'Portuguese tiles, feni at sunset, and the kind of laziness that feels earned. Creativity likes humidity.',
+    tag: 'COAST · CULTURE',
+    year: '2022',
+    temp: '32°C',
+    accent: 'brass-500',
+  },
+  {
+    num: '03',
+    place: 'Jaipur',
+    region: 'Rajasthan, India',
+    lat: '26.9124° N',
+    lon: '75.7873° E',
+    note: 'Pink walls that turn gold at 5pm. A city where every corner looks like a painting someone forgot to hang.',
+    tag: 'HERITAGE · COLOUR',
+    year: '2024',
+    temp: '28°C',
+    accent: 'brass-700',
+  },
+  {
+    num: '04',
+    place: 'Mumbai',
+    region: 'Maharashtra, India',
+    lat: '19.0760° N',
+    lon: '72.8777° E',
+    note: 'A city that never lets you slow down long enough to doubt yourself. The chaos is the creative brief.',
+    tag: 'ENERGY · AMBITION',
+    year: '2023',
+    temp: '35°C',
+    accent: 'brass-400',
+  },
+  {
+    num: '05',
+    place: 'Next Stop?',
+    region: 'TBD · Somewhere new',
+    lat: '??° N',
+    lon: '??° E',
+    note: 'The next page is always blank. I go to places to collect feelings I haven’t named yet.',
+    tag: 'UNKNOWN · UPCOMING',
+    year: '2025',
+    temp: '?°C',
+    accent: 'brass-300',
+  },
+]
+
+/*
   Music ephemera for chapter 06 Journal.
 
   Salvaged from the orphaned SoundSection, which was fully built
