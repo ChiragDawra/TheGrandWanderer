@@ -2,90 +2,99 @@
 import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
 
-const LABELS = ['Intro', 'Build', 'Mastery', 'Showcase', 'Wanderer', 'Connect']
+/*
+  Mid-rebuild roster. 01-03 are the new chapters; the rest are the old
+  sections still standing in until Waves 2-3 replace them.
+*/
+const CHAPTERS = [
+  { id: 'arrival',    label: 'Arrival' },
+  { id: 'passport',   label: 'Passport' },
+  { id: 'expedition', label: 'Map' },
+  { id: 'build',      label: 'Build' },
+  { id: 'mastery',    label: 'Mastery' },
+  { id: 'showcase',   label: 'Showcase' },
+  { id: 'travel',     label: 'Wanderer' },
+  { id: 'connect',    label: 'Connect' },
+]
 
-// The rig (Intro/Build/Mastery/Showcase) has no individually-scrollable DOM
-// position — all four planes live at the same spot, offset only in 3D. So
-// active-section detection needs two different strategies depending on
-// layout mode: proportional split of the #journey block for the rig, vs
-// direct offsetTop landmarks for the fallback stack (see Portfolio.tsx).
+/*
+  Chapter rail.
+
+  Three things changed when the 3D rig went away:
+
+  1. Detection is one strategy again. The rig gave all four of its
+     sections the same DOM position, so this had to special-case them
+     with a proportional split of #journey. Chapters are ordinary
+     document flow now, so an IntersectionObserver just works — and it
+     replaces an unthrottled scroll listener.
+
+  2. It is a real <nav> with anchor links. It was previously
+     `aria-hidden` with non-interactive divs, which meant there was no
+     keyboard route between chapters at all.
+
+  3. Colours come from the brass family rather than hardcoded cream.
+     The rail sits over both paper and ink chapters; cream-on-cream was
+     invisible for half the page.
+*/
 export default function SectionNav() {
-  const [active, setActive] = useState(0)
+  const [active, setActive] = useState(CHAPTERS[0].id)
 
   useEffect(() => {
-    const use3D = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      && !window.matchMedia('(pointer: coarse)').matches
+    const observer = new IntersectionObserver(
+      (entries) => {
+        // Pick the most-visible chapter currently intersecting the band.
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+        if (visible) setActive(visible.target.id)
+      },
+      // A band across the middle of the viewport: a chapter is "active"
+      // once it owns the centre, not the moment it crosses the top edge.
+      { rootMargin: '-40% 0px -40% 0px', threshold: [0, 0.25, 0.5, 1] },
+    )
 
-    const computeActive = () => {
-      // Bias slightly past the viewport top so "active" reflects what's
-      // mostly in view, not just what's barely crossed the top edge.
-      const y = window.scrollY + window.innerHeight * 0.4
+    const els = CHAPTERS
+      .map((c) => document.getElementById(c.id))
+      .filter((el): el is HTMLElement => el !== null)
 
-      if (use3D) {
-        const journey = document.getElementById('journey')
-        const connect = document.getElementById('connect')
-        if (!journey || !connect) return 0
-
-        const journeyTop    = journey.offsetTop
-        const journeyHeight = journey.offsetHeight
-        const connectTop    = connect.offsetTop
-
-        if (y < journeyTop + journeyHeight) {
-          const pct = Math.max(0, (y - journeyTop) / journeyHeight)
-          return Math.min(3, Math.floor(pct * 4))
-        }
-        return y < connectTop ? 4 : 5
-      }
-
-      const ids = ['sec-intro', 'sec-build', 'sec-mastery', 'sec-showcase', 'travel', 'connect']
-      let idx = 0
-      ids.forEach((id, i) => {
-        const el = document.getElementById(id)
-        if (el && y >= el.offsetTop) idx = i
-      })
-      return idx
-    }
-
-    const onScroll = () => setActive(computeActive())
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-    }
+    els.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
   }, [])
 
   return (
-    <div
-      className="fixed right-6 top-1/2 -translate-y-1/2 z-50 flex flex-col items-center gap-4"
-      aria-hidden
+    <nav
+      aria-label="Chapters"
+      className="fixed right-6 top-1/2 -translate-y-1/2 z-50 flex flex-col items-end gap-4"
     >
-      {LABELS.map((label, i) => (
-        <div key={label} className="flex items-center gap-2 group">
-          {/* Label — brightens when active, otherwise faint until hovered */}
-          <span
-            className={cn(
-              'font-mono text-[8px] tracking-widest whitespace-nowrap transition-opacity duration-200',
-              active === i ? 'opacity-90' : 'opacity-0 group-hover:opacity-60'
-            )}
-            style={{ color: 'rgba(247,237,216,0.9)' }}
+      {CHAPTERS.map(({ id, label }) => {
+        const isActive = active === id
+        return (
+          <a
+            key={id}
+            href={`#${id}`}
+            aria-current={isActive ? 'true' : undefined}
+            className="group flex items-center gap-2 rounded-sm p-1 -m-1"
           >
-            {label.toUpperCase()}
-          </span>
-          {/* Dot */}
-          <div
-            className="rounded-full transition-all duration-400"
-            style={{
-              width:   active === i ? 8  : 4,
-              height:  active === i ? 8  : 4,
-              background: active === i ? 'var(--amber)' : 'rgba(247,237,216,0.25)',
-              boxShadow:  active === i ? '0 0 8px var(--amber)' : 'none',
-              transitionDuration: '0.4s',
-            }}
-          />
-        </div>
-      ))}
-    </div>
+            <span
+              className={cn(
+                'font-mono text-label tracking-widest whitespace-nowrap text-brass-400 transition-opacity duration-200',
+                isActive
+                  ? 'opacity-100'
+                  : 'opacity-0 group-hover:opacity-70 group-focus-visible:opacity-70',
+              )}
+            >
+              {label.toUpperCase()}
+            </span>
+            <span
+              aria-hidden
+              className={cn(
+                'block rounded-full transition-all duration-300',
+                isActive ? 'w-2 h-2 bg-accent' : 'w-1 h-1 bg-brass-400/40',
+              )}
+            />
+          </a>
+        )
+      })}
+    </nav>
   )
 }

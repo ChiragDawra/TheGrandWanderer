@@ -1,9 +1,11 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import gsap from 'gsap'
 import ScrollTrigger from 'gsap/ScrollTrigger'
 import SectionLabel from '@/components/ui/SectionLabel'
+import { useReducedMotion } from '@/hooks/useReducedMotion'
+import { usePointerCoarse } from '@/hooks/usePointerCoarse'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -78,15 +80,11 @@ const DESTINATIONS = [
 export default function TravelSection() {
   const wrapRef  = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
-  const [pinned, setPinned] = useState(false)
-
-  useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const coarse  = window.matchMedia('(pointer: coarse)').matches
-    // Pin-and-drag scroll-jacking is high-risk on touch/mobile Safari and must
-    // respect reduced-motion — both fall back to native horizontal scroll below.
-    setPinned(!reduced && !coarse)
-  }, [])
+  // Pin-and-drag scroll-jacking is high-risk on touch/mobile Safari and must
+  // respect reduced-motion — both fall back to native horizontal scroll below.
+  const reduced = useReducedMotion()
+  const coarse  = usePointerCoarse()
+  const pinned  = !reduced && !coarse
 
   useEffect(() => {
     if (!pinned || !wrapRef.current || !trackRef.current) return
