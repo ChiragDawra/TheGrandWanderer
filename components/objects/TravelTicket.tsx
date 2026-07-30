@@ -16,9 +16,17 @@ interface Props {
   date: string
   /** Fixed per instance so placement stays deterministic. */
   rotate?: number
+  /**
+   * The surface the stub is tucked against. The notches are cut-outs,
+   * so they have to be painted in whatever is behind the ticket — get
+   * this wrong and the cut-outs read as two dark dots on the edges.
+   */
+  on?: 'ink' | 'paper'
 }
 
-export default function TravelTicket({ from, to, code, date, rotate = 0 }: Props) {
+export default function TravelTicket({ from, to, code, date, rotate = 0, on = 'ink' }: Props) {
+  const notch = on === 'paper' ? 'bg-surface-paper' : 'bg-surface-ink'
+
   return (
     <div
       className="relative inline-flex select-none bg-surface-paper-alt text-text-on-paper shadow-md"
@@ -27,11 +35,11 @@ export default function TravelTicket({ from, to, code, date, rotate = 0 }: Props
       {/* Notches */}
       <span
         aria-hidden
-        className="absolute -left-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-surface-ink"
+        className={`absolute -left-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full ${notch}`}
       />
       <span
         aria-hidden
-        className="absolute -right-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-surface-ink"
+        className={`absolute -right-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full ${notch}`}
       />
 
       <div className="px-4 py-3">
