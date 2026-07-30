@@ -105,31 +105,25 @@ export const space = {
 /*
   ── Migration shim ───────────────────────────────────────────
   The chapter components from the old design still reference the
-  original flat var names (`var(--cream)`, `var(--ink)`, …) in ~49
-  inline styles. Those components are replaced wholesale in Waves
-  1-3, so rewriting their colour references now would be work on
-  code already slated for deletion.
+  original flat var names (`var(--cream)`, `var(--ink)`, …) in inline
+  styles. Those components are replaced wholesale in Waves 1-3, so
+  rewriting their colour references now would be work on code already
+  slated for deletion.
 
   These aliases keep the current site rendering during the rebuild.
   Each wave deletes the entries it has made unreachable; the map is
   empty — and this block goes — once Wave 3 lands.
 
-  Note `neon` maps onto brass: the bible forbids neon, so the old
-  neon text-strokes in Build/Showcase now read as gold. That colour
-  shift is intended, not incidental.
+  Wave 2 took Build, Mastery, Showcase and Travel with it, which is
+  every remaining consumer of parch, gold, navy, sage, neon, blush,
+  rust and void — including the whole reason `neon` was mapped onto
+  brass. The three below are all ConnectSection and SplitHeadline
+  still hold, and Wave 3 retires both.
 */
 export const legacyAliases = {
   cream: 'paper-100',
-  parch: 'paper-200',
   amber: 'brass-500',
-  gold:  'brass-400',
-  navy:  'navy-500',
   ink:   'ink-800',
-  sage:  'navy-400',
-  neon:  'brass-400',
-  blush: 'brass-200',
-  rust:  'brass-700',
-  void:  'navy-900',
 } as const satisfies Record<string, PaletteKey>
 
 /* ── Generators ─────────────────────────────────────────────── */

@@ -3,17 +3,17 @@ import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
 
 /*
-  Mid-rebuild roster. 01-03 are the new chapters; the rest are the old
-  sections still standing in until Waves 2-3 replace them.
+  Mid-rebuild roster. 01-06 are the new chapters; `connect` is the last
+  old section still standing in until Wave 3 replaces it with 08
+  Postcard, alongside 07 Observatory and 09 Credits.
 */
 const CHAPTERS = [
   { id: 'arrival',    label: 'Arrival' },
   { id: 'passport',   label: 'Passport' },
   { id: 'expedition', label: 'Map' },
-  { id: 'build',      label: 'Build' },
-  { id: 'mastery',    label: 'Mastery' },
-  { id: 'showcase',   label: 'Showcase' },
-  { id: 'travel',     label: 'Wanderer' },
+  { id: 'workshop',   label: 'Workshop' },
+  { id: 'archive',    label: 'Archive' },
+  { id: 'journal',    label: 'Journal' },
   { id: 'connect',    label: 'Connect' },
 ]
 
