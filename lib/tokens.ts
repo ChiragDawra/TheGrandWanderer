@@ -81,6 +81,43 @@ export const semantic = {
 
 export type SemanticKey = keyof typeof semantic
 
+/*
+  ── Surfaces ──────────────────────────────────────────────────
+  A chapter is either paper or ink, and every colour it uses follows
+  from that one fact. Before this existed, flipping a chapter meant
+  rewriting `text-on-ink` → `text-on-paper` on every element in the
+  file, so the two variants could — and did — drift apart.
+
+  Now a chapter declares `data-surface` once and the five role vars
+  below re-point underneath it. `text-fg` means "readable on whatever
+  this chapter is", and it stays true when the chapter flips.
+
+  Note `rule`: brass-400 carries the deco rules on ink, but on cream
+  it is nearly the same value as the background. Paper gets brass-700
+  instead, which is why this is a role and not a fixed alias.
+*/
+export const surfaces = {
+  paper: {
+    bg:         'surface-paper-alt',
+    fg:         'text-on-paper',
+    'fg-muted': 'text-on-paper-muted',
+    edge:       'edge-on-paper',
+    rule:       'accent-deep',
+  },
+  ink: {
+    bg:         'surface-ink',
+    fg:         'text-on-ink',
+    'fg-muted': 'text-on-ink-muted',
+    edge:       'edge-on-ink',
+    rule:       'accent-rule',
+  },
+} as const satisfies Record<string, Record<string, SemanticKey>>
+
+export type SurfaceName = keyof typeof surfaces
+/** The role names themselves — `bg`, `fg`, `fg-muted`, `edge`, `rule`. */
+export const surfaceRoles = Object.keys(surfaces.paper) as SurfaceRole[]
+export type SurfaceRole = keyof (typeof surfaces)['paper']
+
 /**
  * Fluid type scale. Replaces the ~40 arbitrary `text-[8px]`-style
  * values and the inline clamp() strings scattered across sections.
@@ -100,6 +137,9 @@ export const space = {
   'chapter-x': 'clamp(1.5rem, 4vw, 5rem)',
   'chapter-y': 'clamp(3rem,  8vh, 7rem)',
   'stack':     'clamp(1rem,  2vh, 2rem)',
+  // Clearance for the fixed chapter rail. Chapters reserve this on
+  // their trailing edge so the rail never lands on top of type.
+  'rail':      'clamp(2.5rem, 5vw, 4.5rem)',
 } as const
 
 /*
@@ -137,6 +177,11 @@ export function tailwindColors(): Record<string, string> {
   for (const key of Object.keys(semantic)) {
     out[key] = `rgb(var(--c-${key}) / <alpha-value>)`
   }
+  // Surface roles. Same shape, but what they resolve to depends on the
+  // nearest [data-surface] ancestor rather than being fixed at build time.
+  for (const role of surfaceRoles) {
+    out[role] = `rgb(var(--c-${role}) / <alpha-value>)`
+  }
   return out
 }
 
@@ -167,5 +212,24 @@ export function tokensToCss(): string {
     lines.push(`--${key}:rgb(${palette[ref].replace(/\s+/g, ' ').trim()})`)
   }
 
-  return `:root{${lines.join(';')}}`
+  /*
+    Surface roles point at semantic vars rather than raw triplets, so a
+    nested [data-surface] re-points them for its whole subtree — that is
+    how the paper card inside the ink passport chapter inverts without
+    either side knowing about the other.
+
+    :root carries the paper set as a default so a `text-fg` used outside
+    any chapter is still readable against the body background.
+  */
+  const block = (name: SurfaceName) =>
+    Object.entries(surfaces[name])
+      .map(([role, ref]) => `--c-${role}:var(--c-${ref})`)
+      .join(';')
+
+  return [
+    `:root{${lines.join(';')};${block('paper')}}`,
+    ...(Object.keys(surfaces) as SurfaceName[]).map(
+      (name) => `[data-surface="${name}"]{${block(name)}}`,
+    ),
+  ].join('')
 }
