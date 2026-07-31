@@ -10,9 +10,23 @@ import { useReducedMotion } from '@/hooks/useReducedMotion'
   itself — that predicate used to be written out in four places.
 
   Under reduced motion the ring snaps to the pointer instead of easing
-  toward it. It still renders: globals.css hides the native cursor on
-  fine pointers, so bailing out entirely would leave those users with
-  no cursor at all.
+  toward it. It still renders: the native cursor is hidden while this
+  is mounted, so bailing out entirely would leave those users with no
+  cursor at all.
+
+  Two things about visibility are load-bearing:
+
+  1. It re-shows. This used to latch — a `seen` ref flipped true on the
+     first move and gated the only `setVisible(true)` in the file, so
+     once `mouseleave` hid the cursor it never came back. Moving the
+     pointer to the menu bar and back, or switching tabs, killed it
+     until reload, on a page with no native cursor to fall back to.
+
+  2. The native cursor is hidden by a class this component adds, not
+     by a bare media query. A touch-capable laptop can report
+     `pointer: coarse`, which makes this render nothing — and the old
+     unconditional `cursor: none` then left that machine with no
+     cursor at all. Hiding is now tied to this actually being on screen.
 */
 export default function CustomCursor() {
   const ringRef = useRef<HTMLDivElement>(null)
@@ -20,34 +34,68 @@ export default function CustomCursor() {
   const pos     = useRef({ x: -100, y: -100 })
   const smooth  = useRef({ x: -100, y: -100 })
   const raf     = useRef(0)
-  const seen    = useRef(false)
 
   const [visible, setVisible] = useState(false)
   const [hovered, setHovered] = useState(false)
-  const [dark,    setDark]    = useState(false)
+  const [onPaper, setOnPaper] = useState(false)
+
+  // Mirrors of the state above. mousemove fires far more often than
+  // either value changes, and comparing here keeps the common move
+  // from queueing a render that React would only discard.
+  const hoveredRef = useRef(false)
+  const paperRef   = useRef(false)
+  const visibleRef = useRef(false)
 
   const coarse  = usePointerCoarse()
   const reduced = useReducedMotion()
 
+  /* Hide the native cursor only while this one is actually mounted. */
+  useEffect(() => {
+    if (coarse) return
+    const root = document.documentElement
+    root.classList.add('has-custom-cursor')
+    return () => root.classList.remove('has-custom-cursor')
+  }, [coarse])
+
   useEffect(() => {
     if (coarse) return
 
+    const show = () => {
+      if (visibleRef.current) return
+      visibleRef.current = true
+      setVisible(true)
+    }
+    const hide = () => {
+      if (!visibleRef.current) return
+      visibleRef.current = false
+      setVisible(false)
+    }
+
     const onMove = (e: MouseEvent) => {
       pos.current = { x: e.clientX, y: e.clientY }
-      if (!seen.current) {
-        seen.current = true
-        setVisible(true)
-      }
+      show()
+
       const el = e.target as HTMLElement
-      setHovered(!!el.closest('a,button,[role="button"],input,textarea'))
-      // Sections declare which cursor treatment they need.
-      const scope = el.closest('[data-cursor]') as HTMLElement | null
-      setDark(scope?.dataset.cursor === 'dark')
+
+      const isHovered = !!el.closest('a,button,[role="button"],input,textarea')
+      if (isHovered !== hoveredRef.current) {
+        hoveredRef.current = isHovered
+        setHovered(isHovered)
+      }
+
+      // Chapters declare their surface; the cursor takes the contrast.
+      const scope = el.closest('[data-surface]') as HTMLElement | null
+      const paper = scope?.dataset.surface === 'paper'
+      if (paper !== paperRef.current) {
+        paperRef.current = paper
+        setOnPaper(paper)
+      }
     }
-    const onLeave = () => setVisible(false)
 
     document.addEventListener('mousemove', onMove, { passive: true })
-    document.addEventListener('mouseleave', onLeave)
+    document.addEventListener('mouseenter', show)
+    document.addEventListener('mouseleave', hide)
+    window.addEventListener('blur', hide)
 
     const lerp = (a: number, b: number, t: number) => a + (b - a) * t
     const tick = () => {
@@ -68,14 +116,18 @@ export default function CustomCursor() {
 
     return () => {
       document.removeEventListener('mousemove', onMove)
-      document.removeEventListener('mouseleave', onLeave)
+      document.removeEventListener('mouseenter', show)
+      document.removeEventListener('mouseleave', hide)
+      window.removeEventListener('blur', hide)
       cancelAnimationFrame(raf.current)
     }
   }, [coarse, reduced])
 
   if (coarse) return null
 
-  const color = dark ? 'rgb(var(--c-text-on-paper))' : 'rgb(var(--c-accent))'
+  /* Accent reads on ink; on cream it is close enough to the paper to
+     lose the ring, so paper chapters get the ink cursor instead. */
+  const color = onPaper ? 'rgb(var(--c-text-on-paper))' : 'rgb(var(--c-accent))'
 
   return (
     <>

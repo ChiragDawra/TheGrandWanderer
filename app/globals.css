@@ -69,11 +69,21 @@ body::before {
 
 /*
   The custom cursor replaces the native one, but only where a custom
-  cursor can exist. CustomCursor bails on coarse pointers, so hiding
-  the native cursor there would leave touch/stylus users with nothing.
+  cursor actually exists.
+
+  The class is the point. This was `@media (pointer: fine)` alone, which
+  assumed CustomCursor renders wherever that matches — it does not. It
+  bails on `pointer: coarse`, and a touch-capable laptop can report
+  coarse while still driving a mouse, so that machine got no custom
+  cursor AND no native one. CustomCursor now sets this class on <html>
+  when it mounts, so the native cursor is only ever hidden by something
+  that has already replaced it.
 */
-@media (pointer: fine) {
-  *, *::before, *::after { cursor: none; }
+@media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor *,
+  html.has-custom-cursor *::before,
+  html.has-custom-cursor *::after { cursor: none; }
 }
 
 /* Lenis */
