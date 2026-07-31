@@ -27,7 +27,15 @@ export default function ConnectSection() {
       id="connect"
       className="relative w-full min-h-screen flex flex-col px-8 md:px-14 py-10 overflow-hidden"
       style={{ background: 'var(--ink)' }}
-      data-cursor="light"
+      /*
+        This is dark, and the cursor has to know it. `data-cursor` was
+        the old signal and nothing reads it any more — without a
+        `data-surface` here the section inherits :root, which is the
+        paper set, and the cursor would go ink on an ink background.
+        Wave 3 replaces this section outright; until then it declares
+        its surface like every chapter does.
+      */
+      data-surface="ink"
       aria-label="Contact"
     >
       {/* Warm radial glow */}

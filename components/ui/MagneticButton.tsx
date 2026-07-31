@@ -1,4 +1,5 @@
 'use client'
+import { ease, duration } from '@/lib/motion/tokens'
 import { useRef, ReactNode } from 'react'
 
 interface Props {
@@ -25,7 +26,7 @@ export default function MagneticButton({ children, className, style, onClick, st
   const onLeave = () => {
     const el = wrapRef.current
     if (!el) return
-    el.style.transition = 'transform 0.55s cubic-bezier(0.23,1,0.32,1)'
+    el.style.transition = `transform ${duration.base}s cubic-bezier(${ease.standard.join(',')})`
     el.style.transform  = 'translate(0,0)'
   }
 

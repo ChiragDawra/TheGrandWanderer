@@ -1,5 +1,6 @@
 'use client'
 import { motion } from 'framer-motion'
+import { ease, duration } from '@/lib/motion/tokens'
 
 interface SplitHeadlineProps {
   lines: [string, string]
@@ -34,7 +35,7 @@ export default function SplitHeadline({
           className="font-display font-bold leading-none"
           style={{ fontSize: size, color, letterSpacing: '-0.02em' }}
           {...motionProps}
-          transition={{ delay, duration: 1, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ delay, duration: duration.page, ease: ease.standard }}
         >
           {fillLine}
         </motion.h2>
@@ -49,7 +50,7 @@ export default function SplitHeadline({
             letterSpacing: '-0.02em',
           }}
           {...motionProps}
-          transition={{ delay: delay + 0.12, duration: 1, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ delay: delay + 0.12, duration: duration.page, ease: ease.standard }}
         >
           {outlineLine}
         </motion.h2>
