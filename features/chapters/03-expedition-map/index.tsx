@@ -1,11 +1,12 @@
 'use client'
 import { useRef, useState } from 'react'
 import { motion, useTransform } from 'framer-motion'
+import Chapter from '@/components/chapters/Chapter'
 import Compass from '@/components/objects/Compass'
 import CoordinateMarker from '@/components/objects/CoordinateMarker'
 import { useSceneProgress } from '@/hooks/useSceneProgress'
-import { useReducedMotion } from '@/hooks/useReducedMotion'
-import { WAYPOINTS, ROUTE_PATH } from '@/content/chapters/expedition'
+import { useViewport } from '@/hooks/useViewport'
+import { WAYPOINTS, routePath } from '@/content/chapters/expedition'
 
 /*
   ── 03 EXPEDITION MAP ──────────────────────────────────────────
@@ -22,13 +23,19 @@ import { WAYPOINTS, ROUTE_PATH } from '@/content/chapters/expedition'
 
   Under reduced motion the map renders complete and static — fully
   drawn route, all waypoints surveyed, no pinning.
+
+  Surface: paper. A chart is printed on paper, and the wave below is
+  drawn in the same brass line as the route above it, so the sea and
+  the survey read as one document rather than two layers.
   ───────────────────────────────────────────────────────────────
 */
 export default function ExpeditionMap() {
   const sceneRef = useRef<HTMLDivElement>(null)
   const progress = useSceneProgress(sceneRef, ['start start', 'end end'])
-  const reduced  = useReducedMotion()
+  const { narrow, reduced, mounted } = useViewport()
   const [active, setActive] = useState<string | null>(null)
+
+  const isNarrow = narrow && mounted
 
   // Route inks itself over the first 70% of the scene, so the last
   // stretch is dwell time on the completed map rather than more motion.
@@ -36,70 +43,75 @@ export default function ExpeditionMap() {
   const scale = useTransform(progress, [0, 1], [1, 1.06])
 
   return (
-    <div
-      ref={sceneRef}
+    <Chapter
       id="expedition"
-      className="relative"
-      // Static height under reduced motion: nothing to scrub through.
-      style={{ height: reduced ? 'auto' : '260vh' }}
+      surface="paper"
+      ariaLabel="Expedition map"
+      /* h-svh here rather than only via `pinned`, so the unpinned
+         reduced-motion form is still one screen of chart. */
+      className="flex h-svh flex-col overflow-hidden"
+      scene={{
+        ref: sceneRef,
+        /*
+          Shorter on a phone, not absent. The traverse used to branch
+          on `reduced`, which answers a different question entirely —
+          a phone with motion enabled got the full desktop 260vh, so
+          the map held the screen for two and a half viewports of
+          thumb-scrolling. The pin is the chapter; the length is the
+          thing that needed to change.
+        */
+        height: isNarrow ? '180vh' : '260vh',
+        pinned: !reduced,
+      }}
     >
-      <section
-        className={`
-          ${reduced ? 'relative' : 'sticky top-0'}
-          flex h-screen w-full flex-col overflow-hidden
-          bg-surface-navy-deep px-chapter-x py-chapter-y
-        `}
-        data-cursor="light"
-        aria-label="Expedition map"
+      <header className="relative z-30 flex items-start justify-between gap-8">
+        <span className="font-mono text-label tracking-[0.35em] text-accent">
+          03 &mdash; EXPEDITION MAP
+        </span>
+        <span className="font-mono text-label tracking-[0.25em] text-fg-muted/75">
+          FOUR WAYPOINTS &middot; ONE ROUTE
+        </span>
+      </header>
+
+      {/* ── The plane ───────────────────────────────────────── */}
+      <motion.div
+        className="relative flex-1"
+        style={reduced ? undefined : { scale }}
       >
-        <header className="relative z-20 flex items-start justify-between gap-8">
-          <span className="font-mono text-label tracking-[0.35em] text-accent">
-            03 &mdash; EXPEDITION MAP
-          </span>
-          <span className="font-mono text-label tracking-[0.25em] text-text-on-ink-muted/45">
-            FOUR WAYPOINTS &middot; ONE ROUTE
-          </span>
-        </header>
-
-        {/* ── The plane ───────────────────────────────────────── */}
-        <motion.div
-          className="relative flex-1"
-          style={reduced ? undefined : { scale }}
+        {/* Graticule */}
+        <svg
+          className="absolute inset-0 z-[1] h-full w-full"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden
         >
-          {/* Graticule */}
-          <svg
-            className="absolute inset-0 h-full w-full"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            aria-hidden
-          >
-            {Array.from({ length: 9 }).map((_, i) => (
-              <line
-                key={`v${i}`}
-                x1={(i + 1) * 10} y1="0" x2={(i + 1) * 10} y2="100"
-                stroke="rgb(var(--c-accent-rule) / 0.10)"
-                strokeWidth="0.15"
-                vectorEffect="non-scaling-stroke"
-              />
-            ))}
-            {Array.from({ length: 9 }).map((_, i) => (
-              <line
-                key={`h${i}`}
-                x1="0" y1={(i + 1) * 10} x2="100" y2={(i + 1) * 10}
-                stroke="rgb(var(--c-accent-rule) / 0.10)"
-                strokeWidth="0.15"
-                vectorEffect="non-scaling-stroke"
-              />
-            ))}
-          </svg>
+          {Array.from({ length: 9 }).map((_, i) => (
+            <line
+              key={`v${i}`}
+              x1={(i + 1) * 10} y1="0" x2={(i + 1) * 10} y2="100"
+              stroke="rgb(var(--c-rule) / 0.18)"
+              strokeWidth="0.15"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+          {Array.from({ length: 9 }).map((_, i) => (
+            <line
+              key={`h${i}`}
+              x1="0" y1={(i + 1) * 10} x2="100" y2={(i + 1) * 10}
+              stroke="rgb(var(--c-rule) / 0.18)"
+              strokeWidth="0.15"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+        </svg>
 
-          {/* The route */}
-          <svg
-            className="absolute inset-0 h-full w-full"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            aria-hidden
-          >
+        {/* The route */}
+        <svg
+          className="absolute inset-0 z-[2] h-full w-full"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden
+        >
             {/*
               Two paths, and the difference between them carries meaning:
               the dashed one is the planned route, the solid one is the
@@ -111,59 +123,59 @@ export default function ExpeditionMap() {
               line silently renders solid anyway. Keeping it undashed
               makes that explicit rather than accidental.
             */}
-            <path
-              d={ROUTE_PATH}
-              fill="none"
-              stroke="rgb(var(--c-accent) / 0.18)"
-              strokeWidth="1"
-              strokeDasharray="2 3"
-              vectorEffect="non-scaling-stroke"
-            />
-            <motion.path
-              d={ROUTE_PATH}
-              fill="none"
-              stroke="rgb(var(--c-accent))"
-              strokeWidth="1.2"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-              style={reduced ? { pathLength: 1 } : { pathLength: draw }}
-            />
-          </svg>
+          <path
+            d={routePath(isNarrow)}
+            fill="none"
+            stroke="rgb(var(--c-accent) / 0.30)"
+            strokeWidth="1"
+            strokeDasharray="2 3"
+            vectorEffect="non-scaling-stroke"
+          />
+          <motion.path
+            d={routePath(isNarrow)}
+            fill="none"
+            stroke="rgb(var(--c-accent))"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+            style={reduced ? { pathLength: 1 } : { pathLength: draw }}
+          />
+        </svg>
 
-          {/* Waypoints — positioned by coordinate, not by order */}
-          {WAYPOINTS.map((w, i) => (
-            <Waypoint
-              key={w.num}
-              waypoint={w}
-              index={i}
-              progress={draw}
-              reduced={reduced}
-              active={active === w.num}
-              onEnter={() => setActive(w.num)}
-              onLeave={() => setActive(null)}
-            />
-          ))}
+        {/* Waypoints — positioned by coordinate, not by order */}
+        {WAYPOINTS.map((w, i) => (
+          <Waypoint
+            key={w.num}
+            waypoint={w}
+            index={i}
+            progress={draw}
+            reduced={reduced}
+            narrow={isNarrow}
+            active={active === w.num}
+            onEnter={() => setActive(w.num)}
+            onLeave={() => setActive(null)}
+          />
+        ))}
 
-          {/* Compass, bottom-left of the plane */}
-          <div className="pointer-events-none absolute bottom-0 left-0 hidden opacity-55 md:block">
-            <Compass size={96} turns={1} />
-          </div>
-        </motion.div>
+        {/* Compass, bottom-left of the plane */}
+        <div className="pointer-events-none absolute bottom-0 left-0 z-[3] hidden opacity-55 md:block">
+          <Compass size={96} turns={1} />
+        </div>
+      </motion.div>
 
-        {/* ── Legend ──────────────────────────────────────────── */}
-        <footer className="relative z-20 flex items-end justify-between gap-6 border-t border-accent-rule/15 pt-5">
-          <div className="flex items-center gap-3">
-            <span className="block h-px w-16 bg-accent" aria-hidden />
-            <span className="font-mono text-label tracking-[0.25em] text-text-on-ink-muted/50">
-              SURVEYED ROUTE
-            </span>
-          </div>
-          <span className="font-mono text-label tracking-[0.25em] text-text-on-ink-muted/45">
-            {reduced ? 'FULL ROUTE SHOWN' : 'SCROLL TO SURVEY'}
+      {/* ── Legend ──────────────────────────────────────────── */}
+      <footer className="relative z-30 flex items-end justify-between gap-6 border-t border-rule/30 pt-5">
+        <div className="flex items-center gap-3">
+          <span className="block h-px w-16 bg-accent" aria-hidden />
+          <span className="font-mono text-label tracking-[0.25em] text-fg-muted/80">
+            SURVEYED ROUTE
           </span>
-        </footer>
-      </section>
-    </div>
+        </div>
+        <span className="font-mono text-label tracking-[0.25em] text-fg-muted/75">
+          {reduced ? 'FULL ROUTE SHOWN' : 'SCROLL TO SURVEY'}
+        </span>
+      </footer>
+    </Chapter>
   )
 }
 
@@ -174,6 +186,7 @@ function Waypoint({
   index,
   progress,
   reduced,
+  narrow,
   active,
   onEnter,
   onLeave,
@@ -182,6 +195,7 @@ function Waypoint({
   index: number
   progress: ReturnType<typeof useTransform<number, number>>
   reduced: boolean
+  narrow: boolean
   active: boolean
   onEnter: () => void
   onLeave: () => void
@@ -190,18 +204,29 @@ function Waypoint({
   const at = index / WAYPOINTS.length
   const opacity = useTransform(progress, [at, at + 0.12], [0, 1])
 
-  // The route connects true coordinates, so the marker's crosshair —
-  // not the card's centre — has to sit on the coordinate, or the line
-  // terminates in empty space beside each point. The marker is 26px,
-  // hence the 13px back-off. Everything else hangs down-right off that
-  // anchor, which is why the authored x values stay clear of the right
-  // edge: the card needs room to flow rather than flip.
+  const x = narrow ? w.xNarrow : w.x
+  const y = narrow ? w.yNarrow : w.y
+
+  /*
+    The route connects true coordinates, so the marker's crosshair —
+    not the card's centre — has to sit on the coordinate, or the line
+    terminates in empty space beside each point. The marker is 26px,
+    hence the 13px back-off. Every card then hangs down-right off that
+    anchor; the coordinates are spaced so none of them needs to flip
+    sides to fit, which is a property of the data, not of this file.
+
+    z-index is the fix for the collision this chapter used to have.
+    Every waypoint was `z-10`, identically, so stacking fell back to
+    DOM order — an open description painted underneath whichever
+    marker happened to come later in the list. The surveyed point is
+    raised above its neighbours now, so whatever is open is on top.
+  */
   return (
     <motion.div
-      className="absolute z-10"
+      className={`absolute ${active ? 'z-20' : 'z-10'}`}
       style={{
-        left: `${w.x}%`,
-        top:  `${w.y}%`,
+        left: `${x}%`,
+        top:  `${y}%`,
         transform: 'translate(-13px, -13px)',
         opacity: reduced ? 1 : opacity,
       }}
@@ -213,44 +238,76 @@ function Waypoint({
       <article
         tabIndex={0}
         aria-label={`${w.name}. ${w.sub}. ${w.desc}`}
-        className="group block w-[min(74vw,270px)] cursor-none rounded-sm p-1"
+        /* 220px is what the 24% coordinate step affords — a step is
+           ~310px of plane, so anything under that clears its
+           neighbour. 200 was cheap enough to wrap the tag line. */
+        className="group relative block w-[min(56vw,220px)] cursor-none rounded-sm p-1"
       >
         <CoordinateMarker lat={w.lat} lon={w.lon} label={w.name} active={active} />
 
-        <div className="mt-2 border-l border-accent/35 pl-3">
-          <div className="font-mono text-label tracking-[0.25em] text-accent/70">
+        {/*
+          On a phone the card sets one step down the type scale.
+
+          There, and only there, the waypoints have to clear each other
+          vertically — the plane is ~342px wide and a card is most of
+          it, so no horizontal arrangement separates them. Four cards
+          at desktop height do not fit in the vertical room available,
+          and the title is where the height is: `text-title` runs to
+          two lines at that width. `text-lead` costs about 30px a card,
+          which is the difference between the set fitting and not.
+        */}
+        <div className="mt-2 border-l border-accent/45 pl-3">
+          <div className="font-mono text-label tracking-[0.25em] text-accent">
             {w.num} &middot; {w.tag}
           </div>
-          <h3 className="mt-1 font-display text-title font-bold leading-none text-text-on-ink">
+          <h3
+            className={`mt-1 font-display font-bold leading-none text-fg ${
+              narrow ? 'text-lead' : 'text-title'
+            }`}
+          >
             {w.name}
           </h3>
-          <p className="mt-1 font-mono text-label tracking-[0.15em] text-text-on-ink-muted/55">
+          <p className="mt-1 font-mono text-label tracking-[0.15em] text-fg-muted/80">
             {w.sub.toUpperCase()}
           </p>
+        </div>
 
-          {/* Detail opens only for the surveyed point */}
-          <div
-            className={`
-              grid transition-all duration-300
-              ${active ? 'mt-3 grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}
-            `}
-          >
-            <div className="overflow-hidden">
-              <p className="font-sans text-caption leading-relaxed text-text-on-ink-muted/75">
-                {w.desc}
-              </p>
-              <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
-                {w.stack.map((s) => (
-                  <li
-                    key={s}
-                    className="font-mono text-label tracking-[0.15em] text-accent-rule/70"
-                  >
-                    {s}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+        {/*
+          Detail for the surveyed point, as an overlay rather than in
+          flow.
+
+          It used to expand inside the card, which meant an open
+          description grew downward into whatever waypoint sat below —
+          and the vertical gaps here are proportional, so on any
+          viewport under ~850px tall there was nothing below to grow
+          into but a neighbour. Absolute takes it out of layout
+          entirely: opening one can never move another. It carries its
+          own plate because it is now expected to cover things, and it
+          has to stay readable when it does.
+        */}
+        <div
+          className={`
+            absolute left-0 right-0 top-full z-10 mt-1
+            border border-edge bg-bg/95 p-3 shadow-lg backdrop-blur-sm
+            transition-all duration-300
+            ${active
+              ? 'pointer-events-auto translate-y-0 opacity-100'
+              : 'pointer-events-none -translate-y-1 opacity-0'}
+          `}
+        >
+          <p className="font-sans text-caption leading-relaxed text-fg-muted">
+            {w.desc}
+          </p>
+          <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+            {w.stack.map((s) => (
+              <li
+                key={s}
+                className="font-mono text-label tracking-[0.15em] text-rule"
+              >
+                {s}
+              </li>
+            ))}
+          </ul>
         </div>
       </article>
     </motion.div>
