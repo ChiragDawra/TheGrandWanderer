@@ -5,7 +5,8 @@ import Passport from '@/features/chapters/02-passport'
 import ExpeditionMap from '@/features/chapters/03-expedition-map'
 import Workshop from '@/features/chapters/04-workshop'
 import Archive from '@/features/chapters/05-archive'
-import Journal from '@/features/chapters/06-journal'
+import Hackathons from '@/features/chapters/06-hackathons'
+import Journal from '@/features/chapters/07-journal'
 
 import ConnectSection from '@/components/sections/ConnectSection'
 
@@ -19,22 +20,27 @@ import ConnectSection from '@/components/sections/ConnectSection'
   four sections are deleted rather than merely unmounted, so there is
   no second copy of the design left to drift.
 
-  Chapters 03-06 carry their own anchor ids; only 01 and 02 need the
-  wrapper, since their sections do not set one.
+  Every chapter now carries its own anchor id, via the shared Chapter
+  shell — 01 and 02 used to need a wrapper div here because their
+  sections did not set one.
 
-    Wave 3 → 07 Observatory, ConnectSection becomes 08 Postcard,
-             09 Credits
+  Chapters alternate cream and ink down the page. That rhythm is the
+  composition, so inserting or reordering a chapter means checking the
+  surfaces either side of it still alternate.
+
+    Wave 3 → ConnectSection becomes 08 Postcard, 09 Credits
 */
 export default function Home() {
   return (
     <>
       <SectionNav />
 
-      <div id="arrival"><Arrival /></div>
-      <div id="passport"><Passport /></div>
+      <Arrival />
+      <Passport />
       <ExpeditionMap />
       <Workshop />
       <Archive />
+      <Hackathons />
       <Journal />
 
       {/* ── Awaiting Wave 3 ────────────────────────────────────── */}
