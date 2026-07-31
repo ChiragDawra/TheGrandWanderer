@@ -1,5 +1,7 @@
 'use client'
 import { motion } from 'framer-motion'
+import Chapter from '@/components/chapters/Chapter'
+import Avatar from '@/components/objects/Avatar'
 import Stamp from '@/components/objects/Stamp'
 import WaxSeal from '@/components/objects/WaxSeal'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
@@ -29,6 +31,11 @@ import { IDENTITY } from '@/content/chapters/arrival'
 
   Motion signature: stamp impact. The page settles, then the stamps
   strike it one after another.
+
+  Surface: ink, matching Workshop. The desk the document lies on is
+  dark; the document itself is the one nested paper surface in the
+  site, which is what makes it read as an object placed on top rather
+  than as another panel of the page.
   ───────────────────────────────────────────────────────────────
 */
 
@@ -46,16 +53,17 @@ export default function Passport() {
   const [mrzTop, mrzBottom] = mrz()
 
   return (
-    <section
-      className="relative w-full overflow-hidden bg-surface-navy-deep px-chapter-x py-chapter-y"
-      data-cursor="light"
-      aria-label="Passport"
+    <Chapter
+      id="passport"
+      surface="ink"
+      ariaLabel="Passport"
+      className="overflow-hidden"
     >
       <header className="mx-auto mb-10 flex max-w-4xl items-center justify-between">
         <span className="font-mono text-label tracking-[0.35em] text-accent">
           02 &mdash; PASSPORT
         </span>
-        <span className="font-mono text-label tracking-[0.25em] text-text-on-ink-muted/45">
+        <span className="font-mono text-label tracking-[0.25em] text-fg-muted/75">
           IDENTITY &middot; MISSION &middot; SIGNATURE
         </span>
       </header>
@@ -76,7 +84,13 @@ export default function Passport() {
         viewport={revealOnce}
         variants={paperShift({ reduced })}
         className="relative mx-auto max-w-4xl bg-surface-paper text-text-on-paper shadow-2xl"
-        data-cursor="dark"
+        /*
+          The one nested surface in the site. It re-points --c-fg and
+          friends for its own subtree, and CustomCursor reads the same
+          attribute — which is why the cursor inverts to ink the moment
+          it crosses onto the document.
+        */
+        data-surface="paper"
       >
         {/* Header strip */}
         <div
@@ -101,18 +115,17 @@ export default function Passport() {
         </div>
 
         {/* Portrait + fields */}
-        <div className="grid grid-cols-1 gap-8 px-6 py-8 md:grid-cols-[168px_1fr] md:px-10">
-          {/* Portrait panel — a letterpress monogram, not a photo */}
-          <div
-            className="relative flex h-[210px] w-full max-w-[168px] items-center justify-center border border-edge-on-paper/60 bg-surface-paper-alt"
-          >
-            <span
-              className="font-display text-[64px] font-bold leading-none text-text-on-paper/25"
-              aria-hidden
-            >
-              CD
-            </span>
-            <span className="absolute bottom-2 left-0 right-0 text-center font-mono text-label tracking-[0.25em] text-text-on-paper-muted/60">
+        <div className="grid grid-cols-1 gap-6 px-6 py-5 md:grid-cols-[168px_1fr] md:gap-8 md:px-10 md:py-8">
+          {/*
+            Portrait panel. The bearer, in the well where a passport
+            photo goes — the same figure that holds the right of the
+            arrival plate, at the size a document requires. It was a
+            letterpress `CD` monogram, which was a placeholder standing
+            in for a portrait the site had no pipeline to load.
+          */}
+          <div className="relative h-[210px] w-full max-w-[168px] border border-edge-on-paper/60 bg-surface-paper-alt">
+            <Avatar variant="compact" />
+            <span className="absolute bottom-2 left-0 right-0 text-center font-mono text-label tracking-[0.25em] text-text-on-paper-muted/70">
               BEARER
             </span>
           </div>
@@ -134,7 +147,7 @@ export default function Passport() {
         </div>
 
         {/* Declaration */}
-        <div className="border-t border-edge-on-paper/40 px-6 py-8 md:px-10">
+        <div className="border-t border-edge-on-paper/40 px-6 py-5 md:px-10 md:py-8">
           <h2 className="font-mono text-label tracking-[0.3em] text-text-on-paper-muted/70">
             HOLDER&rsquo;S DECLARATION
           </h2>
@@ -144,7 +157,7 @@ export default function Passport() {
         </div>
 
         {/* Signature + seal */}
-        <div className="flex flex-wrap items-end justify-between gap-6 px-6 pb-8 md:px-10">
+        <div className="flex flex-wrap items-end justify-between gap-6 px-6 pb-5 md:px-10 md:pb-8">
           <div>
             <div
               className="font-display text-title italic leading-none text-text-on-paper"
@@ -196,20 +209,28 @@ export default function Passport() {
         </div>
       </motion.article>
 
-      {/* Stamps again, in flow, for narrow screens */}
+      {/*
+        Stamps again, in flow, for narrow screens.
+
+        This used to wrap, which stacked four stamps into two rows and
+        added roughly a third of a viewport to the shortest chapter on
+        the site — on the one screen where length is most expensive. It
+        scrolls sideways instead now: one row, always, and the overflow
+        is the affordance.
+      */}
       <motion.ul
         initial="hidden"
         whileInView="visible"
         viewport={revealOnce}
         variants={staggerParent({ reduced })}
-        className="mx-auto mt-10 flex max-w-4xl flex-wrap gap-8 md:hidden"
+        className="-mx-chapter-x mt-8 flex max-w-4xl snap-x snap-mandatory gap-8 overflow-x-auto px-chapter-x pb-2 md:hidden"
       >
         {STAMPS.map((s) => (
-          <li key={s.code}>
+          <li key={s.code} className="shrink-0 snap-start">
             <Stamp code={s.code} year={s.year} note={s.note} rotate={s.rotate} />
           </li>
         ))}
       </motion.ul>
-    </section>
+    </Chapter>
   )
 }

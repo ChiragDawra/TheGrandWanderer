@@ -31,7 +31,12 @@ interface Props {
 
 export default function Notebook({ left, right, folio, accent = 'brass-500' }: Props) {
   return (
-    <article className="relative flex h-full w-full flex-col bg-surface-paper text-text-on-paper shadow-2xl">
+    <article
+      /* Paper laid on whatever surface the chapter is — the cursor
+         and any role-coloured type inside invert accordingly. */
+      data-surface="paper"
+      className="relative flex h-full w-full flex-col bg-surface-paper text-text-on-paper shadow-2xl"
+    >
       {/* Head rule — the entry's colour, run across both pages */}
       <span
         aria-hidden

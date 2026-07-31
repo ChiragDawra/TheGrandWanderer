@@ -39,7 +39,7 @@ export default function CoordinateMarker({ lat, lon, label, active = false, clas
         <circle cx="13" cy="13" r="2" fill="rgb(var(--c-accent))" />
       </svg>
 
-      <span className="font-mono text-label leading-tight text-accent-rule/80">
+      <span className="font-mono text-label leading-tight text-rule">
         <span className="block">{lat}</span>
         <span className="block">{lon}</span>
         <span className="sr-only">{label}</span>

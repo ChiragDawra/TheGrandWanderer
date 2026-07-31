@@ -1,9 +1,10 @@
 'use client'
 import { useRef } from 'react'
 import { motion, useTransform } from 'framer-motion'
+import Chapter from '@/components/chapters/Chapter'
 import { BlueprintSheet, BlueprintGlyph } from '@/components/objects/Blueprint'
 import { useSceneProgress } from '@/hooks/useSceneProgress'
-import { useReducedMotion } from '@/hooks/useReducedMotion'
+import { useViewport } from '@/hooks/useViewport'
 import { TOOLS, type Tool } from '@/content/chapters/workshop'
 
 /*
@@ -19,39 +20,78 @@ import { TOOLS, type Tool } from '@/content/chapters/workshop'
 
   Motion signature: the leader lines draw themselves as the sheet is
   read, then each callout inks in behind its own line.
+
+  Surface: ink. This chapter's look is unchanged — it is the one the
+  others were measured against when the cream/ink rhythm was set.
   ───────────────────────────────────────────────────────────────
 */
 export default function Workshop() {
   const sceneRef = useRef<HTMLDivElement>(null)
   const progress = useSceneProgress(sceneRef)
-  const reduced  = useReducedMotion()
+  const { narrow, reduced, mounted } = useViewport()
+
+  /*
+    Below `md` the instruments come off the sheet.
+
+    Their positions are authored percentages, which only holds while
+    the sheet is wider than a callout: at 390px a `58vw` callout is
+    most of the plane, so four of them at fixed percentages land on
+    top of each other. On a phone the sheet becomes a backdrop and the
+    callouts read down it as a list — same leader lines, same draw and
+    ink motions, just no longer pretending to be pinned to a drawing.
+  */
+  const onSheet = !(narrow && mounted)
 
   return (
-    <section
-      ref={sceneRef}
+    <Chapter
       id="workshop"
-      className="relative min-h-screen w-full overflow-hidden bg-surface-ink px-chapter-x py-chapter-y"
-      data-cursor="light"
-      aria-label="Workshop"
+      surface="ink"
+      ariaLabel="Workshop"
+      className="min-h-svh overflow-hidden"
     >
-      <header className="relative z-20 mb-8 flex items-start justify-between gap-8">
-        <span className="font-mono text-label tracking-[0.35em] text-accent">
-          04 &mdash; THE WORKSHOP
-        </span>
-        <span className="font-mono text-label tracking-[0.25em] text-text-on-ink-muted/45">
-          INSTRUMENTS &middot; NOT A RÉSUMÉ
-        </span>
-      </header>
+      <div ref={sceneRef}>
+        <header className="relative z-20 mb-8 flex items-start justify-between gap-8">
+          <span className="font-mono text-label tracking-[0.35em] text-accent">
+            04 &mdash; THE WORKSHOP
+          </span>
+          <span className="font-mono text-label tracking-[0.25em] text-fg-muted/75">
+            INSTRUMENTS &middot; NOT A RÉSUMÉ
+          </span>
+        </header>
 
-      {/* ── The sheet ───────────────────────────────────────────── */}
-      <div className="relative h-[128vh] w-full md:h-[76vh]">
-        <BlueprintSheet>
-          {TOOLS.map((tool, i) => (
-            <ToolCallout key={tool.num} tool={tool} index={i} progress={progress} reduced={reduced} />
-          ))}
-        </BlueprintSheet>
+        {/* ── The sheet ───────────────────────────────────────────── */}
+        <div className={onSheet ? 'relative h-[128vh] w-full md:h-[76vh]' : 'relative w-full'}>
+          <BlueprintSheet>
+            {onSheet ? (
+              TOOLS.map((tool, i) => (
+                <ToolCallout
+                  key={tool.num}
+                  tool={tool}
+                  index={i}
+                  progress={progress}
+                  reduced={reduced}
+                  onSheet
+                />
+              ))
+            ) : (
+              <ul className="flex flex-col gap-8 p-5">
+                {TOOLS.map((tool, i) => (
+                  <li key={tool.num}>
+                    <ToolCallout
+                      tool={tool}
+                      index={i}
+                      progress={progress}
+                      reduced={reduced}
+                      onSheet={false}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </BlueprintSheet>
+        </div>
       </div>
-    </section>
+    </Chapter>
   )
 }
 
@@ -62,11 +102,14 @@ function ToolCallout({
   index,
   progress,
   reduced,
+  onSheet,
 }: {
   tool: Tool
   index: number
   progress: ReturnType<typeof useSceneProgress>
   reduced: boolean
+  /** False stacks it in flow instead of pinning it to the drawing. */
+  onSheet: boolean
 }) {
   // Staggered across the middle of the scene's pass, so the sheet
   // annotates itself progressively rather than all at once.
@@ -78,10 +121,15 @@ function ToolCallout({
 
   return (
     <div
-      className="absolute z-10"
-      style={{ left: `${t.x}%`, top: `${t.y}%`, transform: 'translate(-30px, -30px)' }}
+      className={onSheet ? 'absolute z-10' : 'relative z-10'}
+      style={
+        onSheet
+          ? { left: `${t.x}%`, top: `${t.y}%`, transform: 'translate(-30px, -30px)' }
+          : undefined
+      }
     >
-      <div className={`flex items-start gap-3 ${right ? '' : 'flex-row-reverse'}`}>
+      {/* Stacked, every callout reads left-to-right; side is a sheet idea. */}
+      <div className={`flex items-start gap-3 ${right || !onSheet ? '' : 'flex-row-reverse'}`}>
         {/* Instrument */}
         <span className="shrink-0" style={{ color: `rgb(var(--c-${t.accent}))` }}>
           <BlueprintGlyph glyph={t.glyph} />
@@ -90,7 +138,7 @@ function ToolCallout({
         {/* Leader line — drawn, not implied */}
         <svg width="34" height="60" viewBox="0 0 34 60" aria-hidden className="mt-6 shrink-0">
           <motion.path
-            d={right ? 'M0 8 L18 8 L34 2' : 'M34 8 L16 8 L0 2'}
+            d={right || !onSheet ? 'M0 8 L18 8 L34 2' : 'M34 8 L16 8 L0 2'}
             fill="none"
             stroke={`rgb(var(--c-${t.accent}) / 0.75)`}
             strokeWidth="1"
@@ -100,7 +148,11 @@ function ToolCallout({
 
         {/* Callout */}
         <motion.div
-          className={`w-[min(58vw,230px)] ${right ? 'text-left' : 'text-right'}`}
+          className={
+            onSheet
+              ? `w-[min(58vw,230px)] ${right ? 'text-left' : 'text-right'}`
+              : 'min-w-0 flex-1 text-left'
+          }
           style={{ opacity: reduced ? 1 : opacity }}
         >
           <div
@@ -109,10 +161,10 @@ function ToolCallout({
           >
             {t.num}
           </div>
-          <h3 className="mt-1 font-display text-lead font-bold leading-tight text-text-on-ink">
+          <h3 className="mt-1 font-display text-lead font-bold leading-tight text-fg">
             {t.name}
           </h3>
-          <p className="mt-1.5 font-sans text-caption leading-relaxed text-text-on-ink-muted/65">
+          <p className="mt-1.5 font-sans text-caption leading-relaxed text-fg-muted/85">
             {t.desc}
           </p>
           {t.stat && (

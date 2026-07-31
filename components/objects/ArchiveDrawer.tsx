@@ -37,7 +37,7 @@ export default function ArchiveDrawer({
   const frontId = `drawer-front-${num}`
 
   return (
-    <div className="border-b border-edge-on-ink/60 last:border-b-0">
+    <div className="border-b border-edge/70 last:border-b-0">
       {/* ── Drawer front ───────────────────────────────────────── */}
       <h3>
         <button
@@ -53,7 +53,7 @@ export default function ArchiveDrawer({
           "
         >
           {/* Accession plate */}
-          <span className="hidden shrink-0 border border-accent-rule/35 px-2.5 py-1 font-mono text-label tracking-[0.2em] text-accent-rule/80 sm:block">
+          <span className="hidden shrink-0 border border-rule/45 px-2.5 py-1 font-mono text-label tracking-[0.2em] text-rule sm:block">
             {accession}
           </span>
 
@@ -62,15 +62,15 @@ export default function ArchiveDrawer({
           </span>
 
           <span className="min-w-0 flex-1">
-            <span className="block truncate font-display text-title font-bold leading-none text-text-on-ink">
+            <span className="block truncate font-display text-title font-bold leading-none text-fg">
               {name}
             </span>
-            <span className="mt-1 block truncate font-mono text-label tracking-[0.2em] text-text-on-ink-muted/55">
+            <span className="mt-1 block truncate font-mono text-label tracking-[0.2em] text-fg-muted/80">
               {sub.toUpperCase()}
             </span>
           </span>
 
-          <span className="hidden shrink-0 font-mono text-label tracking-[0.2em] text-text-on-ink-muted/45 lg:block">
+          <span className="hidden shrink-0 font-mono text-label tracking-[0.2em] text-fg-muted/75 lg:block">
             {tag}
           </span>
 
@@ -79,7 +79,7 @@ export default function ArchiveDrawer({
             aria-hidden
             className={`
               relative flex h-9 w-9 shrink-0 items-center justify-center
-              border border-accent-rule/40
+              border border-rule/50
               transition-transform duration-300
               ${open ? 'translate-y-1 bg-accent/10' : 'group-hover:translate-y-0.5'}
             `}
