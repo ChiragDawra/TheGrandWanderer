@@ -34,3 +34,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local agent tooling — machine-specific, regenerated on install
+/.claude/
+/.tokensave/
+/.code-review-graph/
+/.agents/
+/.continue/
+/.kiro/
+/.cursor/
