@@ -43,3 +43,6 @@ next-env.d.ts
 /.continue/
 /.kiro/
 /.cursor/
+
+# editor tooling
+/.opencode.json
