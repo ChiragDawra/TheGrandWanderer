@@ -46,3 +46,6 @@ next-env.d.ts
 
 # editor tooling
 /.opencode.json
+
+# local scratch pages — public/ is served verbatim, keep probes out of it
+/public/__*.html
