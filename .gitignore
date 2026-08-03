@@ -49,3 +49,6 @@ next-env.d.ts
 
 # local scratch pages — public/ is served verbatim, keep probes out of it
 /public/__*.html
+
+# exported archives — the Design Bible is tracked as a folder, not a zip
+/*.zip
